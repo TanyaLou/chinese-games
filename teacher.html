@@ -380,7 +380,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .wb-new input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:12px}
 .wb-mini-btn{padding:6px 9px;border:1px dashed #b79ad6;background:#faf6fe;color:#5b3d8a;border-radius:7px;font-size:12px;cursor:pointer;white-space:nowrap}
 .wb-mini-btn:hover{background:#efe6f8}
-.wb-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.wb-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;position:sticky;top:0;z-index:30;background:#fff;padding:8px 0;margin-top:-8px;border-radius:8px;box-shadow:0 4px 12px rgba(91,61,138,.08)}
 .wb-toolbar .in{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .wb-meta{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.7}
 .wb-rows{display:flex;flex-direction:column;gap:6px;margin:10px 0}
@@ -773,9 +773,9 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
           <button class="lz-audio-primary" id="wbMediaTts">&#128266; 生成语音并试听</button>
         </div>
         <div class="lz-audio-opts">
-          <label>声音 <select id="wbMediaAccent"><option value="Yaoyao">Yaoyao · 系统朗读</option><option value="Yunyang">云扬 · 男声（真实音频）</option><option value="Yunxia">云夏（真实音频）</option><option value="Xiaoxiao">晓晓 · 女声（真实音频）</option></select></label>
+          <label>声音 <select id="wbMediaAccent"><option value="Yaoyao">Yaoyao · 系统朗读</option><option value="Yunyang">云扬 · 男声（真实音频）</option><option value="Yunxia">云夏（真实音频）</option><option value="Xiaoxiao" selected>晓晓 · 女声（真实音频）</option></select></label>
           <button class="wb-btn" id="wbMediaVoiceTest">&#128266; 试听这个声音</button>
-          <label class="lz-rate"><span class="lz-rate-head">语速 <b class="lz-rate-val" id="wbMediaRateVal">0.85x</b></span><input type="range" id="wbMediaRate" min="0.5" max="1.5" step="0.05" value="0.85"><span class="lz-rate-scale" aria-hidden="true"><span class="ticks"><i class="major"></i><i></i><i></i><i></i><i></i><i class="major"></i><i></i><i></i><i></i><i></i><i class="major"></i></span><span class="labs"><span>0.5x</span><span>1x</span><span>1.5x</span></span></span></label>
+          <label class="lz-rate"><span class="lz-rate-head">语速 <b class="lz-rate-val" id="wbMediaRateVal">1x</b></span><input type="range" id="wbMediaRate" min="0.5" max="1.5" step="0.05" value="1"><span class="lz-rate-scale" aria-hidden="true"><span class="ticks"><i class="major"></i><i></i><i></i><i></i><i></i><i class="major"></i><i></i><i></i><i></i><i></i><i class="major"></i></span><span class="labs"><span>0.5x</span><span>1x</span><span>1.5x</span></span></span></label>
         </div>
         <div class="lz-audio-btns">
           <button id="wbMediaRec">&#127908; 自己录</button>
@@ -2460,15 +2460,15 @@ var WB_MEDIA_IDX=-1;
 function wbSyncRateLabel(){
   var r=$('#wbMediaRate'),out=$('#wbMediaRateVal');
   if(!r||!out)return;
-  out.textContent=String(parseFloat(r.value)||0.85)+'x';
+  out.textContent=String(parseFloat(r.value)||1)+'x';
 }
 function wbMediaPreview(){
   var it=WB_ITEMS[WB_MEDIA_IDX];if(!it)return;
   $('#wbMediaTitle').textContent='「'+(it.hanzi||'词句')+'」的读音';
   $('#wbMediaSpeakText').value=it.tts||it.hanzi||'';
-  var vv=it.voice||'Yaoyao',pick=(/yunyang/i.test(vv)?'Yunyang':(/yunxia/i.test(vv)?'Yunxia':(/xiaoxiao/i.test(vv)?'Xiaoxiao':'Yaoyao')));
+  var vv=it.voice||'Xiaoxiao',pick=(/yunyang/i.test(vv)?'Yunyang':(/yunxia/i.test(vv)?'Yunxia':(/xiaoxiao/i.test(vv)?'Xiaoxiao':'Xiaoxiao')));
   $('#wbMediaAccent').value=pick;
-  $('#wbMediaRate').value=it.rate||0.85;wbSyncRateLabel();
+  $('#wbMediaRate').value=it.rate||1;wbSyncRateLabel();
   var mode=it.useAuto?'自动语音':(it.audio?'自己的录音':'自动语音');
   var src=it.useAuto?(it.tts||it.hanzi||'词本身'):(it.audio?'已录的声音':(it.tts||'词本身'));
   var vn=($('#wbMediaAccent').selectedOptions[0]||{}).textContent||'系统默认';
@@ -2533,7 +2533,7 @@ function wbSpeak(text,opt){
     /* 关键：设了 voice 就绝不能再设 lang——Chrome 会用 lang 把 voice 清成 null，退回默认女声 */
     if(voice)u.voice=voice;
     else u.lang=(opt.lang&&opt.lang!=='auto')?opt.lang:(isReal?'zh-CN':(/[\u4e00-\u9fff]/.test(text)?'zh-CN':'en-US'));
-    u.rate=parseFloat(opt.rate)||0.85;
+    u.rate=parseFloat(opt.rate)||1;
     u.pitch=parseFloat(opt.pitch)||1;
     speechSynthesis.cancel();
     /* Chrome 的 cancel() 是异步的，紧接着 speak() 会竞态，稍等一拍 */
