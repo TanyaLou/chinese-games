@@ -601,7 +601,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 <div id="app" class="hidden">
   <header>
     <div class="brand">
-      <div class="logo">&#27721;</div>
+      <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmYjM0NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0NTExZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2cpIi8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMTEiIHJ4PSIxMyIgcnk9IjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4yOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDE5IDExKSIvPjx0ZXh0IHg9IjMwIiB5PSI0OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0NiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSxTaW1IZWksc2Fucy1zZXJpZiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYjQzYzBjIiBzdHJva2Utd2lkdGg9IjEuNiIgcGFpbnQtb3JkZXI9InN0cm9rZSBmaWxsIj4mIzIyNzkxOzwvdGV4dD48Y2lyY2xlIGN4PSI1MiIgY3k9IjEyIiByPSI2LjUiIGZpbGw9IiMyZWNjNzEiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L3N2Zz4=" alt="备" style="width:36px;height:36px;border-radius:9px"></div>
       <div><b>利中 · 教师备课台</b><span class="small-en">LiZhong Teacher's Classroom Kit</span></div>
     </div>
     <div class="tabs">
@@ -834,7 +834,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
     <!-- 导出词库浮层 -->
     <div id="wbExportBox" class="wb-overlay hidden"><div class="wb-import-box">
       <h3>&#8595; 导出词库 / Export word bank</h3>
-      <p class="wb-media-note">下方文本可<b>整段复制</b>，直接粘贴到 Quizlet / Wordwall / Blooket；也能下载成表格或完整备份。<b>给 Blooket 用：请在「用途」里选 Blooket</b>，它只认「词句 + 英文、Tab 分隔」的两列文本，多一列都会导入失败。</p>
+      <p class="wb-media-note">导出按 <b>Quizlet 标准</b>设计：Tab 两列、无表头、无 BOM，<b>Quizlet / Blooket / Wordwall 三平台兼容</b>。点「复制」会同时写入文本和表格两种格式：粘到 <b>Wordwall 双列表格的第一个格子 Ctrl+V</b> 会整表填入；粘到 Quizlet / Blooket 用「导入」即可。也能下载成表格或完整备份。</p>
       <label class="f" style="display:block;margin:10px 0"><span>用途 / Target（选 Blooket 会自动设成它要的格式）</span>
         <select class="in" id="wbExPreset" style="width:100%;margin-top:5px">
           <option value="custom">自定义 · 自己选字段和分隔符</option>
@@ -2175,7 +2175,7 @@ function wbDownloadTxt(){
   if(!WB_CUR||!WB_ITEMS.length){toast('当前词库没有词条 / No words yet');return}
   var nm=(wbFolder(WB_CUR)||{}).name||'词库';
   var safe=String(nm).replace(/[\\/:*?"<>|]/g,'-');
-  download(safe+'-词表.txt','\ufeff'+wbToText(WB_ITEMS)+'\n','text/plain;charset=utf-8');
+    download(safe+'-词表.txt',wbExportText()+'\r\n','text/plain;charset=utf-8');
   toast('已下载词表 TXT / Downloaded');
 }
 /* ---- 导出词库：自选字段 + 主流平台格式 ---- */
@@ -2214,7 +2214,8 @@ function wbExportSep(){
 }
 function wbExportText(){
   var sep=wbExportSep();
-  return wbExportRows().map(function(r){return r.join(sep)}).join('\n');
+  /* Quizlet 导出标准：字段 Tab 分隔、行 CRLF、无表头、无 BOM —— Blooket / Wordwall 都兼容 */
+  return wbExportRows().map(function(r){return r.join(sep)}).join('\r\n');
 }
 function wbExportRefresh(){
   var preset=wbExPreset(),fields=$('#wbExFields'),sepRow=$('#wbExSepRow'),hint=$('#wbExHint');
@@ -2223,7 +2224,7 @@ function wbExportRefresh(){
   if(sepRow)sepRow.style.display=(twoCol||preset==='print')?'none':'';
   if(hint){
     hint.innerHTML=twoCol
-      ? '当前格式：<b>词句<TAB>英文</b>，一行一词，无表头。复制后到 Blooket / Quizlet 选「Quizlet 导入」粘贴即可；粘贴后若题目和答案方向反了，用网站的 Flip 翻转。'
+      ? '当前格式与 <b>Quizlet 导出完全一致</b>：<b>词句<TAB>英文</b>、一行一词、CRLF 换行、无表头、无 BOM。点「复制」会同时放入表格格式——到 <b>Wordwall 点双列表格第一个格子 Ctrl+V</b> 即可整表填入；到 Quizlet / Blooket 用「导入」粘贴即可。方向反了用网站的 Flip 翻转。'
       : preset==='print'
         ? '当前格式：<b>词句 拼音 英文</b>，空格分隔，适合打印或自己看。'
         : '自定义字段与分隔符，可粘贴到支持该格式的系统。';
@@ -2241,17 +2242,33 @@ function wbExportOpen(){
   wbExApplyPreset();$('#wbExportBox').classList.remove('hidden');
 }
 function wbExportCopy(){
-  var t=$('#wbExPreview');if(!t)return;
-  t.focus();t.select();
+  var txt=wbExportText(),rows=wbExportRows();
+  if(!rows.length){toast('当前词库没有词条 / No words yet');return}
+  function escCell(v){return String(v==null?'':v).replace(/[\r\n]+/g,' ').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  /* WordWall 双列粘贴要的是剪贴板里的「表格」格式（等同从 Excel 复制单元格）；
+     同时写入 text/plain(Quizlet TSV) 与 text/html(table)，一个按钮三平台通吃 */
+  var html='<table>'+rows.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+escCell(v)+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+  function done(){toast('已复制，可粘贴到 Quizlet / Wordwall / Blooket / Copied')}
+  function fallback(){
+    var d=document.createElement('div');
+    d.contentEditable='true';d.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+    d.innerHTML=html;document.body.appendChild(d);
+    var rg=document.createRange();rg.selectNodeContents(d);
+    var sel=window.getSelection();sel.removeAllRanges();sel.addRange(rg);
+    try{document.execCommand('copy');done()}catch(e){toast('复制失败，请手动全选复制')}
+    setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},100);
+  }
   try{
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t.value).then(
-        function(){toast('已复制到剪贴板 / Copied')},
-        function(){toast('复制失败，请手动全选复制')}
-      );
-    }else{document.execCommand('copy');toast('已复制到剪贴板 / Copied')}
-  }catch(e){toast('复制失败，请手动全选复制')}
+    if(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem){
+      var item=new ClipboardItem({
+        'text/html':new Blob([html],{type:'text/html'}),
+        'text/plain':new Blob([txt],{type:'text/plain'})
+      });
+      navigator.clipboard.write([item]).then(done,fallback);
+    }else fallback();
+  }catch(e){fallback()}
 }
+
 function wbExportFile(kind){
   if(!WB_CUR||!WB_ITEMS.length){toast('当前词库没有词条 / No words yet');return}
   var nm=(wbFolder(WB_CUR)||{}).name||'词库';
@@ -2694,7 +2711,7 @@ function initWordBank(){
       if(nmEl&&nmEl.querySelector('input'))return;
       var oid=d.getAttribute('data-open');
       /* 单击打开时自动展开其子文件夹，并把箭头同步成 ▼ */
-      varoli=d.closest('li'),osub=oli?oli.querySelector(':scope > ul'):null;
+      var oli=d.closest('li'),osub=oli?oli.querySelector(':scope > ul'):null;
       if(osub){
         WB.open=WB.open||{};WB.open[oid]=true;
         try{localStorage.setItem(WB_KEY,JSON.stringify(WB))}catch(e){}
