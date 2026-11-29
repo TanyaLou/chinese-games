@@ -371,9 +371,12 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .wb-node.on>span.wb-label{background:#efe6f8;color:#5b3d8a;font-weight:700}
 .wb-label{flex:1;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb-label b{font-weight:400;color:var(--muted);margin-right:2px}
+.wb-label .wb-ren{width:calc(100% - 6px);border:1px solid var(--blue);border-radius:4px;padding:2px 4px;font-size:13px;font-family:inherit}
+.wb-inline-add{display:flex;gap:4px;align-items:center;padding:2px 4px}
+.wb-inline-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:12px;font-family:inherit}
 .wb-mini{border:0;background:transparent;color:var(--muted);font-size:12px;padding:1px 4px;border-radius:4px;line-height:1.4}
 .wb-mini:hover{background:#efe6f8;color:#5b3d8a}
-.wb-new{display:flex;gap:6px;margin-top:10px}
+.wb-new{display:flex;gap:6px;margin-bottom:10px}
 .wb-new input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:12px}
 .wb-mini-btn{padding:6px 9px;border:1px dashed #b79ad6;background:#faf6fe;color:#5b3d8a;border-radius:7px;font-size:12px;cursor:pointer;white-space:nowrap}
 .wb-mini-btn:hover{background:#efe6f8}
@@ -721,11 +724,11 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
           <div class="wb-panel-hd"><h3>&#128193; 词库文件夹</h3></div>
           <div class="wb-panel-bd">
             <div class="wb-meta">按「教材 → 册 → 课」分级。点文件夹打开；用 <b>+</b> 加子文件夹，<b>&times;</b> 删除。</div>
-            <ul class="wb-tree" id="wbTree"></ul>
             <div class="wb-new">
               <input id="wbNewName" placeholder="新文件夹名，如：第一册 / 第三课">
               <button class="wb-mini-btn" id="wbAddRoot">+ 顶层</button>
             </div>
+            <ul class="wb-tree" id="wbTree"></ul>
           </div>
         </div>
         <div class="wb-panel">
@@ -804,7 +807,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
     <div id="wbImport" class="wb-overlay hidden"><div class="wb-import-box">
       <h3>&#128218; 从词句库导入到游戏 / Import from word bank</h3>
       <label class="f"><span>选择词库文件夹 / Folder</span><select class="in" id="wbImpFolder"></select></label>
-      <div class="wb-imp-fields">
+      <div class="wb-imp-fields" id="wbExFields">
         <b>导入哪些字段 / Fields to import（可不选）</b>
         <label><input type="checkbox" checked disabled> 词语（必选）</label>
         <label><input type="checkbox" id="wbImpPY" checked> 拼音 / Pinyin</label>
@@ -824,7 +827,16 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
     <!-- 导出词库浮层 -->
     <div id="wbExportBox" class="wb-overlay hidden"><div class="wb-import-box">
       <h3>&#8595; 导出词库 / Export word bank</h3>
-      <p class="wb-media-note">勾选要导出的字段，选择分隔方式。下方文本可<b>整段复制</b>，直接粘贴到 Quizlet / Wordwall / Blooket 等网站；也能下载成 TXT、CSV 表格或完整备份。</p>
+      <p class="wb-media-note">下方文本可<b>整段复制</b>，直接粘贴到 Quizlet / Wordwall / Blooket；也能下载成表格或完整备份。<b>给 Blooket 用：请在「用途」里选 Blooket</b>，它只认「词句 + 英文、Tab 分隔」的两列文本，多一列都会导入失败。</p>
+      <label class="f" style="display:block;margin:10px 0"><span>用途 / Target（选 Blooket 会自动设成它要的格式）</span>
+        <select class="in" id="wbExPreset" style="width:100%;margin-top:5px">
+          <option value="custom">自定义 · 自己选字段和分隔符</option>
+          <option value="blooket">Blooket / Quizlet · 词句 + 英文（Tab 两列）</option>
+          <option value="wordwall">Wordwall · 词句 + 英文（Tab 两列）</option>
+          <option value="print">打印词表 · 词句 + 拼音 + 英文（空格）</option>
+        </select>
+      </label>
+      <p class="wb-media-note" id="wbExHint" style="margin:0 0 10px"></p>
       <div class="wb-imp-fields">
         <b>导出字段 / Fields</b>
         <label><input type="checkbox" id="wbExHanzi" checked disabled> 词句（必选）</label>
@@ -834,7 +846,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <label><input type="checkbox" id="wbExGroup"> 分类 / Category</label>
         <label><input type="checkbox" id="wbExParts"> 部件 / Parts</label>
       </div>
-      <label class="f" style="display:block;margin:12px 0"><span>分隔方式 / Separator</span>
+      <label class="f" id="wbExSepRow" style="display:block;margin:12px 0"><span>分隔方式 / Separator</span>
         <select class="in" id="wbExSep" style="width:100%;margin-top:5px">
           <option value="space">空格 · 纯文本，直接粘贴</option>
           <option value="tab">Tab 制表符 · Quizlet / Wordwall 推荐</option>
@@ -1938,9 +1950,10 @@ function wbTreeHTML(pid,depth){
     var cnt=(WB.banks[f.id]||[]).length;
     var on=WB_CUR===f.id?' on':'';
     html+='<li><div class="wb-node'+on+'" data-fid="'+esc(f.id)+'">'+
-      '<span class="wb-label" data-open="'+esc(f.id)+'"><b>'+(hasSub?'&#128193;':'&#128220;')+'</b>'+esc(f.name)+(cnt?' <span style="color:#7b52ab;font-size:11px">('+cnt+'词)</span>':'')+'</span>'+
-      '<button class="wb-mini" data-addsub="'+esc(f.id)+'" title="加子文件夹">+</button>'+
-      '<button class="wb-mini" data-delf="'+esc(f.id)+'" title="删除此文件夹">&times;</button></div>';
+      '<span class="wb-label" data-open="'+esc(f.id)+'" title="单击打开；双击改名"><b>'+(hasSub?'&#128193;':'&#128220;')+'</b><span class="wb-nm" data-ren="'+esc(f.id)+'">'+esc(f.name)+'</span>'+(cnt?' <span style="color:#7b52ab;font-size:11px">('+cnt+'词)</span>':'')+'</span>'+
+      '<button class="wb-mini" data-addsub="'+esc(f.id)+'" title="在这里加子文件夹">+</button>'+
+      '<button class="wb-mini" data-delf="'+esc(f.id)+'" title="删除此文件夹">&times;</button></div>'+
+      '<div class="wb-inline-add hidden" data-inline="'+esc(f.id)+'"><input placeholder="子文件夹名，回车确定"><button class="wb-mini" data-inline-go="'+esc(f.id)+'">建</button><button class="wb-mini" data-inline-cancel="1">×</button></div>';
     if(hasSub)html+='<ul>'+wbTreeHTML(f.id,depth+1)+'</ul>';
     html+='</li>';
   });
@@ -1957,14 +1970,50 @@ function renderWbTree(){
 function wbOpen(id){
   WB_CUR=id;WB_ITEMS=(WB.banks[id]||[]).map(function(x){return {hanzi:x.hanzi||'',pinyin:x.pinyin||'',en:x.en||'',group:x.group||'',parts:x.parts||'',img:x.img||'',audio:x.audio||'',tts:x.tts||'',useAuto:!!x.useAuto,accent:x.accent||'',voice:x.voice||'',rate:x.rate||''}});
   renderWbTree();renderWbRows();$('#wbStatus').textContent='';
+  wbFixBadEn();
+  wbRetryEmptyEn();
 }
-function wbNewFolder(pid){
-  var inp=$('#wbNewName'),nm=(inp.value||'').trim();
+function wbNewFolder(pid,name){
+  var inp=$('#wbNewName'),nm=(name==null?(inp.value||''):String(name)).trim();
   if(!nm){toast('先填文件夹名 / Enter a folder name');return}
   var f={id:wbUid(),name:nm,parent:pid||''};
-  WB.folders.push(f);WB.banks[f.id]=[];inp.value='';
+  WB.folders.push(f);WB.banks[f.id]=[];if(name==null)inp.value='';
   try{localStorage.setItem(WB_KEY,JSON.stringify(WB))}catch(e){}
+  document.querySelectorAll('.wb-inline-add').forEach(function(x){x.classList.add('hidden');var q=x.querySelector('input');if(q)q.value=''});
   renderWbTree();wbOpen(f.id);toast('已建文件夹 / Folder created');
+}
+/* 文件夹双击改名 */
+function wbRenameFolder(id,name){
+  var f=wbFolder(id);if(!f)return false;
+  var nm=String(name||'').trim();if(!nm||nm===f.name)return false;
+  /* 同级不能重名 */
+  var siblings=wbChildren(f.parent);
+  for(var i=0;i<siblings.length;i++)if(siblings[i]!==f&&siblings[i].name===nm){toast('同级已有同名文件夹 / Name exists');return false}
+  f.name=nm;
+  try{localStorage.setItem(WB_KEY,JSON.stringify(WB))}catch(e){}
+  renderWbTree();
+  if(WB_CUR===id){$('#wbTitle').textContent=nm;$('#wbPath').textContent=wbPath(id).join(' / ')}
+  toast('已改名 / Renamed');return true;
+}
+function wbBeginRename(id,span){
+  var f=wbFolder(id);if(!f||span.querySelector('input'))return;
+  var old=f.name;
+  span.textContent='';
+  var inp=document.createElement('input');inp.className='wb-ren';inp.value=old;
+  span.appendChild(inp);inp.focus();inp.select();
+  var done=false;
+  function finish(save){
+    if(done)return;done=true;
+    var v=inp.value;
+    if(save)wbRenameFolder(id,v);else renderWbTree();
+  }
+  inp.addEventListener('click',function(e){e.stopPropagation()});
+  inp.addEventListener('dblclick',function(e){e.stopPropagation()});
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();finish(true)}
+    if(e.key==='Escape'){e.preventDefault();finish(false)}
+  });
+  inp.addEventListener('blur',function(){finish(true)});
 }
 function wbDelFolder(id){
   var f=wbFolder(id);if(!f)return;
@@ -2109,7 +2158,19 @@ function wbExVoice(x){
   if(x.tts)return '语音';
   return '';
 }
+function wbExPreset(){
+  var e=$('#wbExPreset');return e?e.value:'custom';
+}
 function wbExportRows(){
+  var preset=wbExPreset();
+  /* Blooket / Quizlet / Wordwall 只认两列：Term(Tab)Definition；英文空就放回退词，绝不输出拼音列 */
+  if(preset==='blooket'||preset==='wordwall'){
+    return WB_ITEMS.filter(function(x){return x.hanzi}).map(function(x){
+      var def=String(x.en||'').trim();
+      if(!def)def=String(x.hanzi||'').trim();  /* 没有英文时用词句本身，避免空定义导致导入失败 */
+      return [String(x.hanzi).trim(),def];
+    });
+  }
   var ids=['wbExHanzi','wbExPinyin','wbExEn','wbExVoice','wbExGroup','wbExParts'];
   var on=ids.map(function(id){var e=$('#'+id);return !e||e.checked});
   var sepEl=$('#wbExSep'),keepEmpty=sepEl&&sepEl.value!=='space';
@@ -2119,6 +2180,8 @@ function wbExportRows(){
   });
 }
 function wbExportSep(){
+  var preset=wbExPreset();
+  if(preset==='blooket'||preset==='wordwall')return '\t';
   var e=$('#wbExSep'),v=e?e.value:'space';
   return v==='tab'?'\t':v==='pipe'?' | ':v==='comma'?',':' ';
 }
@@ -2127,11 +2190,28 @@ function wbExportText(){
   return wbExportRows().map(function(r){return r.join(sep)}).join('\n');
 }
 function wbExportRefresh(){
+  var preset=wbExPreset(),fields=$('#wbExFields'),sepRow=$('#wbExSepRow'),hint=$('#wbExHint');
+  var twoCol=(preset==='blooket'||preset==='wordwall');
+  if(fields)fields.style.display=twoCol?'none':'';
+  if(sepRow)sepRow.style.display=(twoCol||preset==='print')?'none':'';
+  if(hint){
+    hint.innerHTML=twoCol
+      ? '当前格式：<b>词句<TAB>英文</b>，一行一词，无表头。复制后到 Blooket / Quizlet 选「Quizlet 导入」粘贴即可；粘贴后若题目和答案方向反了，用网站的 Flip 翻转。'
+      : preset==='print'
+        ? '当前格式：<b>词句 拼音 英文</b>，空格分隔，适合打印或自己看。'
+        : '自定义字段与分隔符，可粘贴到支持该格式的系统。';
+  }
   var t=$('#wbExPreview');if(t)t.value=wbExportText();
+}
+function wbExApplyPreset(){
+  var preset=wbExPreset(),sep=$('#wbExSep');
+  if(preset==='print'&&sep)sep.value='space';
+  if(preset==='custom'&&sep)sep.value='tab';
+  wbExportRefresh();
 }
 function wbExportOpen(){
   if(!WB_CUR||!WB_ITEMS.length){toast('当前词库没有词条 / No words yet');return}
-  wbExportRefresh();$('#wbExportBox').classList.remove('hidden');
+  wbExApplyPreset();$('#wbExportBox').classList.remove('hidden');
 }
 function wbExportCopy(){
   var t=$('#wbExPreview');if(!t)return;
@@ -2187,7 +2267,7 @@ function wbUpload(file){
 }
 
 /* ---- v7 · 离线拼音 / 常用英汉词典 ---- */
-var WB_EN_DICT={'你好':'hello / hi','谢谢':'thank you','再见':'goodbye','老师':'teacher','学生':'student','同学':'classmate','学校':'school','书':'book','笔':'pen','桌子':'table','椅子':'chair','喜欢':'to like','认识':'to know','学习':'to study','汉语':'Chinese','中文':'Chinese','英语':'English','妈妈':'mother / mum','爸爸':'father / dad','家人':'family','朋友':'friend','我':'I / me','你':'you','他':'he','她':'she','我们':'we','他们':'they','这':'this','那':'that','是':'to be','有':'to have','在':'at / in','的':'possessive particle','了':'completed action particle','吗':'question particle','吃':'to eat','喝':'to drink','水':'water','饭':'rice / meal','水果':'fruit','苹果':'apple','香蕉':'banana','猫':'cat','狗':'dog','鸟':'bird','鱼':'fish','颜色':'colour','红色':'red','蓝色':'blue','绿色':'green','黄色':'yellow','大':'big','小':'small','多':'many','少':'few','好':'good','开心':'happy','漂亮':'beautiful','今天':'today','明天':'tomorrow','昨天':'yesterday','早上':'morning','晚上':'evening','星期':'week','生日':'birthday','中国':'China','爱尔兰':'Ireland','利默里克':'Limerick','一':'one','二':'two','三':'three','四':'four','五':'five','六':'six','七':'seven','八':'eight','九':'nine','十':'ten','请':'please','对不起':'sorry','没关系':'never mind','欢迎':'welcome','再见':'goodbye'};
+var WB_EN_DICT={'你好':'hello / hi','谢谢':'thank you','再见':'goodbye','老师':'teacher','学生':'student','同学':'classmate','学校':'school','书':'book','笔':'pen','桌子':'table','椅子':'chair','喜欢':'to like','认识':'to know','学习':'to study','汉语':'Chinese','中文':'Chinese','英语':'English','妈妈':'mother / mum','爸爸':'father / dad','家人':'family','朋友':'friend','我':'I / me','你':'you','他':'he','她':'she','我们':'we','他们':'they','这':'this','那':'that','是':'to be','有':'to have','在':'at / in','的':'possessive particle','了':'completed action particle','吗':'question particle','吃':'to eat','喝':'to drink','水':'water','饭':'rice / meal','水果':'fruit','苹果':'apple','香蕉':'banana','猫':'cat','狗':'dog','鸟':'bird','鱼':'fish','颜色':'colour','红色':'red','蓝色':'blue','绿色':'green','黄色':'yellow','大':'big','小':'small','多':'many','少':'few','好':'good','开心':'happy','漂亮':'beautiful','今天':'today','明天':'tomorrow','昨天':'yesterday','早上':'morning','晚上':'evening','星期':'week','生日':'birthday','中国':'China','爱尔兰':'Ireland','利默里克':'Limerick','一':'one','二':'two','三':'three','四':'four','五':'five','六':'six','七':'seven','八':'eight','九':'nine','十':'ten','请':'please','对不起':'sorry','没关系':'never mind','欢迎':'welcome','再见':'goodbye','我的家':'my family','家':'home / family','六口人':'six people','哥哥':'elder brother','姐姐':'elder sister','弟弟':'younger brother','妹妹':'younger sister','我爱我家':'I love my family','我和爸爸':'me and dad','爷爷':'grandfather','奶奶':'grandmother','外公':'maternal grandfather','外婆':'maternal grandmother','儿子':'son','女儿':'daughter','孩子':'child','父母':'parents'};
 /* 常用词扩充（离线也能补；其他词走联网翻译并缓存） */
 Object.assign(WB_EN_DICT,{'名字':'name','叫什么':'what is your name','哪国':'which country','国人':'nationality','中国人':'Chinese person','爱尔兰人':'Irish person','来自':'come from','住在':'live at','哪里':'where','哪儿':'where','什么':'what','谁':'who','怎么':'how','为什么':'why','多少':'how much','几':'how many','岁':'years old','今年':'this year','现在':'now','时候':'time','一起':'together','非常':'very','很':'very','太':'too','也':'also','都':'all','不':'not','没':'not have','要':'want / need','想':'want / think','会':'can / will','能':'can','可以':'may / can','给':'give','看':'look / see','听':'listen','说':'speak','读':'read','写':'write','做':'do / make','去':'go','来':'come','回':'return','买':'buy','卖':'sell','开':'open','关':'close','坐':'sit','站':'stand','走':'walk','跑':'run','跳':'jump','飞':'fly','玩':'play','工作':'work','休息':'rest','睡觉':'sleep','起床':'get up','上课':'have class','下课':'finish class','考试':'exam','作业':'homework','课文':'text','生词':'new words','句子':'sentence','字':'character','词':'word','拼音':'pinyin','意思':'meaning','问题':'question','答案':'answer','对':'correct / right','错':'wrong','请坐':'please sit down','谢谢您':'thank you','不用谢':'you are welcome','没关系':'never mind','不知道':'don\'t know','没问题':'no problem','加油':'keep going','咖啡':'coffee','茶':'tea','牛奶':'milk','面包':'bread','鸡蛋':'egg','牛肉':'beef','鸡肉':'chicken','土豆':'potato','番茄':'tomato','奶酪':'cheese','巧克力':'chocolate','餐厅':'restaurant','商店':'shop','超市':'supermarket','医院':'hospital','银行':'bank','邮局':'post office','机场':'airport','车站':'station','家':'home / family','房间':'room','门':'door','窗':'window','床':'bed','手机':'mobile phone','电脑':'computer','电视':'television','电影':'movie','音乐':'music','图片':'picture','礼物':'gift','钱':'money','元':'yuan','欧元':'euro','天气':'weather','冷':'cold','热':'hot','下雨':'rain','下雪':'snow','风':'wind','春':'spring','夏':'summer','秋':'autumn','冬':'winter','一月':'January','二月':'February','三月':'March','四月':'April','五月':'May','六月':'June','七月':'July','八月':'August','九月':'September','十月':'October','十一月':'November','十二月':'December'});
 /* 翻译结果缓存：联网补过的词下次离线也能用 */
@@ -2204,9 +2284,25 @@ function wbPinyin(hz){
   }catch(e){}
   return '';
 }
+/* 常见非英语拉丁词（MyMemory 偶尔把中文译成西/法/德语，如 弟弟→Hermano） */
+var WB_NONEN=/^(hermano|hermana|madre|padre|hijo|hija|abuelo|abuela|hola|gracias|buenos|dias|noches|señor|señora|casa|agua|leche|amigo|amor|vida|tiempo|familia|niño|niña|hombre|mujer|bueno|malo|merci|bonjour|bonsoir|madame|monsieur|chat|chien|maison|danke|guten|tag|haus|hund|kind|frau|mann|ciao|grazie|buongiorno|arrivederci)$/i;
+/* 泛化亲属词：词表里若有更精确值（如 elder sister）就纠正 */
+var WB_GENERIC=/^(sister|brother|mother|father|grandmother|grandfather)$/i;
+/* 翻译结果清洗：过滤接口报错、原样中文、非英语、异常长文本——避免错误内容进缓存 */
+function wbEnClean(t,hz){
+  t=String(t||'').replace(/\s+/g,' ').trim();
+  if(!t)return '';
+  if(/MYMEMORY WARNING|QUERY LENGTH|INVALID|UNSUPPORTED|ERROR/i.test(t))return '';
+  if(t===String(hz).trim())return '';
+  if(/[\u4e00-\u9fff]/.test(t))return '';
+  /* 去掉结尾句点后若是非英语词（如 Hermano / Sister.）则拒绝 */
+  if(WB_NONEN.test(t.replace(/[.!?]+$/,'').trim()))return '';
+  if(t.length>160)return '';
+  return t;
+}
 function wbEnglish(hz){
   hz=String(hz||'').trim();if(!hz)return '';
-  if(WB_EN_CACHE[hz])return WB_EN_CACHE[hz];
+  if(WB_EN_CACHE[hz]){var c=wbEnClean(WB_EN_CACHE[hz],hz);if(c)return c}
   if(WB_EN_DICT[hz])return WB_EN_DICT[hz];
   var parts=hz.split(/[·•\s]+/).filter(Boolean),out=[];
   for(var i=0;i<parts.length;i++)out.push(WB_EN_DICT[parts[i]]||'');
@@ -2216,15 +2312,81 @@ function wbEnglish(hz){
 function wbEnglishAsync(hz,cb){
   hz=String(hz||'').trim();if(!hz){cb&&cb('');return}
   var hit=wbEnglish(hz);if(hit){cb&&cb(hit);return}
-  fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(hz)+'&langpair=zh-CN|en')
-    .then(function(r){return r.json()})
+  function finish(t){
+    t=wbEnClean(t,hz);
+    if(t)wbEnCacheSet(hz,t);
+    cb&&cb(t);
+  }
+  /* 首选 Google 免费端点：中文短词质量比 MyMemory 稳，且无每日额度 */
+  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=en&dt=t&q='+encodeURIComponent(hz))
+    .then(function(r){if(!r.ok)throw new Error('g'+r.status);return r.json()})
     .then(function(o){
-      var t=o&&o.responseData&&o.responseData.translatedText||'';
-      t=/MYMEMORY WARNING|QUERY LENGTH|INVALID/i.test(t)?'':String(t).replace(/\s+/g,' ').trim();
-      if(t){wbEnCacheSet(hz,t)}
-      cb&&cb(t);
+      var seg=o&&o[0]&&Array.isArray(o[0])?o[0]:[];
+      var t=seg.map(function(x){return x&&x[0]||''}).join('');
+      if(wbEnClean(t,hz)){finish(t);return}
+      throw new Error('empty');
     })
-    .catch(function(){cb&&cb('')});
+    .catch(function(){
+      fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(hz)+'&langpair=zh-CN|en')
+        .then(function(r){return r.json()})
+        .then(function(o){finish(o&&o.responseData&&o.responseData.translatedText||'')})
+        .catch(function(){cb&&cb('')});
+    });
+}
+/* 打开词库时给空英文且没缓存的词补一次（之前失败/接口的错已清，重来一遍） */
+function wbRetryEmptyEn(){
+  var folder=WB_CUR;
+  var todo=WB_ITEMS.filter(function(it){return it.hanzi&&!(it.en||'').trim()});
+  if(!todo.length)return;
+  var i=0,active=0;
+  function pump(){
+    while(active<3&&i<todo.length){
+      var it=todo[i++],hz=it.hanzi;active++;
+      wbEnglishAsync(hz,function(t){
+        active--;
+        if(t&&WB_CUR===folder&&it.hanzi===hz&&!(it.en||'').trim()){
+          it.en=t;wbSave();
+          var idx=WB_ITEMS.indexOf(it);
+          var inp=document.querySelector('#wbRows input[data-wbk="en"][data-i="'+idx+'"]');
+          if(inp&&!inp.value)inp.value=t;
+        }
+        pump();
+      });
+    }
+  }
+  pump();
+}
+/* 修正已存入的错译：命中非英语词、或异常句点结尾的，用离线词表/Google 重翻覆盖 */
+function wbFixBadEn(){
+  var folder=WB_CUR;
+  var bad=WB_ITEMS.filter(function(it){
+    var en=(it.en||'').trim();
+    if(!en)return false;
+    var core=en.replace(/[.!?]+$/,'').trim();
+    var hz=(it.hanzi||'').trim(),dict=WB_EN_DICT[hz];
+    if(WB_NONEN.test(core))return true;
+    if(/^[A-Za-z][A-Za-z ]{0,18}\.$/.test(en)&&dict)return true;
+    /* Sister / Brother 这类泛化词，词表有更精确值时纠正 */
+    if(WB_GENERIC.test(core)&&dict&&dict.toLowerCase()!==core.toLowerCase())return true;
+    return false;
+  });
+  if(!bad.length)return;
+  var n=0;
+  bad.forEach(function(it){
+    var hz=(it.hanzi||'').trim(),dict=WB_EN_DICT[hz];
+    if(dict){it.en=dict;n++;return}
+    /* 无离线词条的，交给 Google 重翻（异步） */
+    wbEnglishAsync(hz,function(t){
+      if(!t||WB_CUR!==folder)return;
+      if(WB_NONEN.test(t.replace(/[.!?]+$/,'').trim()))return;
+      it.en=t;wbSave();
+      var idx=WB_ITEMS.indexOf(it);
+      var inp=document.querySelector('#wbRows input[data-wbk="en"][data-i="'+idx+'"]');
+      if(inp)inp.value=t;
+    });
+    n++;
+  });
+  if(n){wbSave();renderWbRows();toast('已修正 '+n+' 条错误英文 / Fixed')}
 }
 /* 输入词句后自动补全当前行：只填空，不覆盖老师已输入的内容，也不重绘整表（避免丢焦点） */
 function wbAutoFillRow(i){
@@ -2468,17 +2630,45 @@ function wbImportApply(){
   $('#wbImport').classList.add('hidden');
 }
 
-var WB_AF_T=null;
+var WB_AF_TS={};/* 每行独立补全定时器：连续填多行时不再互相清掉 */
 function initWordBank(){
   WB=wbLoad();WB_CUR='';WB_ITEMS=[];
   wbFillVoices();
   if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',wbFillVoices);
   renderWbTree();renderWbRows();
+  $('#wbTree').addEventListener('dblclick',function(e){
+    var r=e.target.closest('[data-ren]');
+    if(r){e.preventDefault();e.stopPropagation();wbBeginRename(r.getAttribute('data-ren'),r)}
+  });
   $('#wbTree').addEventListener('click',function(e){
-    var d=e.target.closest('[data-open]');if(d){wbOpen(d.getAttribute('data-open'));return}
+    var go=e.target.closest('[data-inline-go]');
+    if(go){
+      var box=go.closest('.wb-inline-add'),inp=box.querySelector('input'),nm=(inp.value||'').trim();
+      if(nm)wbNewFolder(box.getAttribute('data-inline'),nm);else box.classList.add('hidden');
+      return;
+    }
+    if(e.target.closest('[data-inline-cancel]')){var b=e.target.closest('.wb-inline-add');b.classList.add('hidden');b.querySelector('input').value='';return}
+    if(e.target.closest('.wb-inline-add'))return;
+    var d=e.target.closest('[data-open]');
+    if(d){
+      var nmEl=e.target.closest('[data-ren]');
+      if(nmEl&&nmEl.querySelector('input'))return;
+      wbOpen(d.getAttribute('data-open'));return;
+    }
     var a=e.target.closest('[data-addsub]');
-    if(a){var id=a.getAttribute('data-addsub');$('#wbAddRoot').textContent='+ 加到'+((wbFolder(id)||{}).name||'');$('#wbAddRoot').dataset.parent=id;$('#wbNewName').focus();return}
+    if(a){
+      var id=a.getAttribute('data-addsub'),node=a.closest('li'),box=node.querySelector(':scope > .wb-inline-add');
+      document.querySelectorAll('.wb-inline-add').forEach(function(x){if(x!==box)x.classList.add('hidden')});
+      if(box){box.classList.toggle('hidden');if(!box.classList.contains('hidden'))box.querySelector('input').focus()}
+      return;
+    }
     var x=e.target.closest('[data-delf]');if(x){wbDelFolder(x.getAttribute('data-delf'))}
+  });
+  $('#wbTree').addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.target.matches('.wb-inline-add input')){
+      var box=e.target.closest('.wb-inline-add');
+      if((e.target.value||'').trim())wbNewFolder(box.getAttribute('data-inline'),e.target.value);
+    }
   });
   $('#wbAddRoot').addEventListener('click',function(){wbNewFolder(this.dataset.parent||'');delete this.dataset.parent;this.textContent='+ 顶层'});
   $('#wbNewName').addEventListener('keydown',function(e){if(e.key==='Enter'){wbNewFolder($('#wbAddRoot').dataset.parent||'');$('#wbAddRoot').dataset.parent&&0;delete $('#wbAddRoot').dataset.parent;$('#wbAddRoot').textContent='+ 顶层'}});
@@ -2492,8 +2682,24 @@ function initWordBank(){
     var i=parseInt(e.target.getAttribute('data-i'),10);if(!WB_ITEMS[i])return;
     WB_ITEMS[i][k]=e.target.value;wbAutoSave();
     if(k==='hanzi'){
-      clearTimeout(WB_AF_T);var idx=i;
-      WB_AF_T=setTimeout(function(){wbAutoFillRow(idx)},260);
+      var idx=i;
+      clearTimeout(WB_AF_TS[idx]);
+      WB_AF_TS[idx]=setTimeout(function(){wbAutoFillRow(idx);delete WB_AF_TS[idx]},260);
+    }
+  });
+  /* 兜底：词句框失焦时立刻补一次拼音，避免 debounce 在个别环境没触发而漏补 */
+  $('#wbRows').addEventListener('focusout',function(e){
+    var k=e.target.getAttribute&&e.target.getAttribute('data-wbk');
+    if(k!=='hanzi')return;
+    var i=parseInt(e.target.getAttribute('data-i'),10);
+    if(!WB_ITEMS[i])return;
+    var it=WB_ITEMS[i],hz=(it.hanzi||'').trim();
+    if(!hz||(it.pinyin||'').trim())return;
+    var py=wbPinyin(hz);
+    if(py){
+      it.pinyin=py;wbSave();
+      var pin=document.querySelector('#wbRows input[data-wbk="pinyin"][data-i="'+i+'"]');
+      if(pin&&!pin.value)pin.value=py;
     }
   });
   $('#wbRows').addEventListener('click',function(e){
@@ -2524,6 +2730,7 @@ function initWordBank(){
   ['wbExHanzi','wbExPinyin','wbExEn','wbExVoice','wbExGroup','wbExParts','wbExSep'].forEach(function(id){
     var el=$('#'+id);if(el)el.addEventListener('change',wbExportRefresh);
   });
+  $('#wbExPreset').addEventListener('change',wbExApplyPreset);
   $('#wbExCopy').addEventListener('click',wbExportCopy);
   $('#wbExTxt').addEventListener('click',function(){wbExportFile('txt')});
   $('#wbExCsv').addEventListener('click',function(){wbExportFile('csv')});
