@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>利中 · 教师备课台 | LiZhong Teacher's Classroom Kit</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmYjM0NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0NTExZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2cpIi8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMTEiIHJ4PSIxMyIgcnk9IjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4yOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDE5IDExKSIvPjx0ZXh0IHg9IjMwIiB5PSI0OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0NiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSxTaW1IZWksc2Fucy1zZXJpZiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYjQzYzBjIiBzdHJva2Utd2lkdGg9IjEuNiIgcGFpbnQtb3JkZXI9InN0cm9rZSBmaWxsIj4mIzIyNzkxOzwvdGV4dD48Y2lyY2xlIGN4PSI1MiIgY3k9IjEyIiByPSI2LjUiIGZpbGw9IiMyZWNjNzEiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L3N2Zz4=">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -21,7 +22,7 @@ button{cursor:pointer}
 /* ---------- gate ---------- */
 #gate{position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
 .gate-box{width:100%;max-width:410px;border:1px solid var(--line);border-radius:16px;padding:36px 32px;box-shadow:var(--shadow);text-align:center}
-.gate-mark{font-size:34px;margin-bottom:8px}
+.gate-mark{margin-bottom:12px;line-height:0}
 .gate-box h1{font-size:20px;font-weight:600;margin-bottom:2px}
 .gate-box .sub{font-size:13px;color:var(--muted);margin-bottom:26px}
 .gate-box input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;text-align:center;letter-spacing:2px;margin-bottom:12px}
@@ -334,6 +335,8 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .home-hero{text-align:center;padding:20px 16px 4px}
 .home-hello{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:.5px}
 .home-hello .small-en{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}
+.lz-mark{display:inline-block;border-radius:5px;vertical-align:-5px;margin-right:7px}
+.home-hello .lz-mark{width:24px;height:24px;vertical-align:-5px}
 .home-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 8px}
 @media(max-width:880px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.home-cards{grid-template-columns:1fr}}
@@ -366,12 +369,13 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .wb-panel-bd{padding:12px 14px}
 .wb-tree{list-style:none;margin:0;padding:0}
 .wb-tree ul{list-style:none;margin:0;padding-left:16px;border-left:1px dashed var(--line)}
-.wb-node{display:flex;align-items:center;gap:4px;padding:3px 2px;border-radius:6px;font-size:13px}
+.wb-node{position:relative;display:flex;align-items:center;gap:4px;padding:3px 2px;border-radius:6px;font-size:13px}
 .wb-node:hover{background:var(--bg)}
 .wb-node.on>span.wb-label{background:#efe6f8;color:#5b3d8a;font-weight:700}
 .wb-label{flex:1;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb-label b{font-weight:400;color:var(--muted);margin-right:2px}
 .wb-label .wb-ren{width:calc(100% - 6px);border:1px solid var(--blue);border-radius:4px;padding:2px 4px;font-size:13px;font-family:inherit}
+.wb-node.renaming .wb-ren{position:absolute;left:16px;right:46px;top:2px;height:27px;width:auto;z-index:6;background:#fff;border:2px solid var(--blue);border-radius:6px;padding:2px 8px;font-size:13px;font-family:inherit;box-shadow:0 2px 8px rgba(24,95,165,.25)}
 .wb-twist{display:inline-block;flex:none;width:14px;text-align:center;color:#7b52ab;font-size:11px;cursor:pointer;user-select:none}
 .wb-twist:hover{color:#3d2a5c}
 .wb-twist-ph{visibility:hidden;cursor:default}
@@ -584,7 +588,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 
 <div id="gate">
   <div class="gate-box">
-    <div class="gate-mark">&#127;&#129;</div>
+    <div class="gate-mark"><img class="lz-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmYjM0NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0NTExZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2cpIi8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMTEiIHJ4PSIxMyIgcnk9IjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4yOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDE5IDExKSIvPjx0ZXh0IHg9IjMwIiB5PSI0OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0NiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSxTaW1IZWksc2Fucy1zZXJpZiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYjQzYzBjIiBzdHJva2Utd2lkdGg9IjEuNiIgcGFpbnQtb3JkZXI9InN0cm9rZSBmaWxsIj4mIzIyNzkxOzwvdGV4dD48Y2lyY2xlIGN4PSI1MiIgY3k9IjEyIiByPSI2LjUiIGZpbGw9IiMyZWNjNzEiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L3N2Zz4=" alt="利中中爱文化中心" width="64" height="64"></div>
     <h1>利中 · 教师备课台</h1>
     <div class="sub">LiZhong Teacher's Classroom Kit</div>
     <input id="gatePass" type="password" placeholder="请输入教师共享口令 / Shared passcode" autocomplete="off">
@@ -620,7 +624,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
     <div class="view" id="view-home">
       <div class="home-wrap">
         <div class="home-hero">
-          <div class="home-hello" id="homeHello">&#127;&#129; 老师好，欢迎回来 / Welcome back</div>
+          <div class="home-hello" id="homeHello"><img class="lz-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmYjM0NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0NTExZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2cpIi8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMTEiIHJ4PSIxMyIgcnk9IjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4yOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDE5IDExKSIvPjx0ZXh0IHg9IjMwIiB5PSI0OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0NiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSxTaW1IZWksc2Fucy1zZXJpZiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYjQzYzBjIiBzdHJva2Utd2lkdGg9IjEuNiIgcGFpbnQtb3JkZXI9InN0cm9rZSBmaWxsIj4mIzIyNzkxOzwvdGV4dD48Y2lyY2xlIGN4PSI1MiIgY3k9IjEyIiByPSI2LjUiIGZpbGw9IiMyZWNjNzEiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L3N2Zz4=" alt=""> 老师好，欢迎回来 / Welcome back</div>
         </div>
 
         <div class="home-cards">
@@ -1130,6 +1134,7 @@ var SAMPLE_QA='你去过中国吗？ | 我没去过。\n你叫什么名字？ | 
 /* ================= 工具 ================= */
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+var LZ_ICON='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmYjM0NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0NTExZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE4IiBmaWxsPSJ1cmwoI2cpIi8+PGVsbGlwc2UgY3g9IjE5IiBjeT0iMTEiIHJ4PSIxMyIgcnk9IjYiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4yOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDE5IDExKSIvPjx0ZXh0IHg9IjMwIiB5PSI0OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSI0NiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSxTaW1IZWksc2Fucy1zZXJpZiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYjQzYzBjIiBzdHJva2Utd2lkdGg9IjEuNiIgcGFpbnQtb3JkZXI9InN0cm9rZSBmaWxsIj4mIzIyNzkxOzwvdGV4dD48Y2lyY2xlIGN4PSI1MiIgY3k9IjEyIiByPSI2LjUiIGZpbGw9IiMyZWNjNzEiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48L3N2Zz4=';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function uid(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1148,7 +1153,7 @@ function renderGreeting(){
   var e=$('#homeHello');if(!e)return;
   var nm=(getAuthor()||'').trim();
   var who=nm?(/老师$|先生$|女士$/.test(nm)?nm:nm+'老师'):'老师';
-  e.innerHTML='&#127;&#129; '+esc(who)+'好，欢迎回来 <span class="small-en">/ Welcome back'+(nm?', '+esc(nm):'')+'</span>';
+  e.innerHTML='<img class="lz-mark" src="'+LZ_ICON+'" alt=""> '+esc(who)+'好，欢迎回来 <span class="small-en">/ Welcome back'+(nm?', '+esc(nm):'')+'</span>';
 }
 
 /* ================= 存档 ================= */
@@ -1648,7 +1653,7 @@ function renderBingo(){
     var cellIdx=0,cells='';
     for(var r=0;r<3;r++)for(var c=0;c<3;c++){
       var free=(r===1&&c===1);
-      cells+='<div class="bingo-cell'+(free?' free':'')+'">'+(free?'FREE<br>&#127;&#129;':esc(pick[cellIdx++].front))+'</div>';
+      cells+='<div class="bingo-cell'+(free?' free':'')+'">'+(free?'FREE<br><img src="'+LZ_ICON+'" alt="" style="width:22px;height:22px;vertical-align:-4px;margin:0;border-radius:4px">':esc(pick[cellIdx++].front))+'</div>';
     }
     sheets.push('<div class="bingo-sheet"><h4>'+esc(current.title)+' · Bingo</h4><div class="who">姓名 Name: ____________ &nbsp; 第 '+(s+1)+' 张 / Sheet '+(s+1)+' &nbsp;·&nbsp; '+esc(current.book)+' '+esc(current.lesson)+'</div><div class="bingo-grid" style="grid-template-columns:repeat(3,1fr)">'+cells+'</div></div>');
   }
@@ -2014,17 +2019,20 @@ function wbRenameFolder(id,name){
   toast('已改名 / Renamed');return true;
 }
 function wbBeginRename(id,span){
-  var f=wbFolder(id);if(!f||span.querySelector('input'))return;
+  var f=wbFolder(id);if(!f)return;
+  var node=span.closest('.wb-node');if(!node||node.querySelector('input.wb-ren'))return;
   var old=f.name;
+  var label=node.querySelector('.wb-label');if(label)label.style.opacity='0';
   span.textContent='';
+  node.classList.add('renaming');
   var inp=document.createElement('input');inp.className='wb-ren';inp.value=old;
-  span.appendChild(inp);inp.focus();inp.select();
+  node.appendChild(inp);inp.focus();inp.select();
   var done=false;
   function finish(save){
     if(done)return;done=true;
     var v=inp.value;
     var ok=save?wbRenameFolder(id,v):false;
-    if(!ok)renderWbTree();  /* 空名/未改动也要把输入框还原成文字 */
+    if(!ok){node.classList.remove('renaming');renderWbTree()}  /* 空名/未改动也要把输入框还原成文字 */
   }
   inp.addEventListener('click',function(e){e.stopPropagation()});
   inp.addEventListener('dblclick',function(e){e.stopPropagation()});
