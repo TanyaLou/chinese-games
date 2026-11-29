@@ -372,6 +372,9 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .wb-label{flex:1;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb-label b{font-weight:400;color:var(--muted);margin-right:2px}
 .wb-label .wb-ren{width:calc(100% - 6px);border:1px solid var(--blue);border-radius:4px;padding:2px 4px;font-size:13px;font-family:inherit}
+.wb-twist{display:inline-block;flex:none;width:14px;text-align:center;color:#7b52ab;font-size:11px;cursor:pointer;user-select:none}
+.wb-twist:hover{color:#3d2a5c}
+.wb-twist-ph{visibility:hidden;cursor:default}
 .wb-inline-add{display:flex;gap:4px;align-items:center;padding:2px 4px}
 .wb-inline-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:12px;font-family:inherit}
 .wb-mini{border:0;background:transparent;color:var(--muted);font-size:12px;padding:1px 4px;border-radius:4px;line-height:1.4}
@@ -1928,8 +1931,8 @@ function renderHome(){
 var WB_KEY='lz_teacher_wordbank_v1';
 var WB={folders:[],banks:{}},WB_CUR='',WB_ITEMS=[];
 function wbLoad(){
-  try{var o=JSON.parse(localStorage.getItem(WB_KEY)||'null');if(o&&o.folders&&o.banks)return o}catch(e){}
-  return {folders:[],banks:{}};
+  try{var o=JSON.parse(localStorage.getItem(WB_KEY)||'null');if(o&&o.folders&&o.banks){o.open=o.open||{};return o}}catch(e){}
+  return {folders:[],banks:{},open:{}};
 }
 function wbSave(){
   WB.banks[WB_CUR]=WB_ITEMS.slice();
@@ -1943,18 +1946,24 @@ function wbPath(id){var out=[],f=wbFolder(id),g=0;while(f&&g++<20){out.unshift(f
 function wbChildren(pid){return WB.folders.filter(function(f){return (f.parent||'')===(pid||'')})}
 function wbCount(id){var n=Object.keys(WB.banks[id]||{}).length?0:(WB.banks[id]||[]).length; /* 本目录词条 */return n}
 /* 递归渲染文件夹树 */
+function wbIsOpen(id){return !WB.open||WB.open[id]!==false}
 function wbTreeHTML(pid,depth){
   var kids=wbChildren(pid),html='';
   kids.forEach(function(f){
-    var hasSub=wbChildren(f.id).length>0;
+    var subs=wbChildren(f.id),hasSub=subs.length>0;
     var cnt=(WB.banks[f.id]||[]).length;
     var on=WB_CUR===f.id?' on':'';
+    var opened=wbIsOpen(f.id);
+    var twist=hasSub
+      ? '<span class="wb-twist" data-twist="'+esc(f.id)+'" title="展开 / 收起">'+(opened?'&#9660;':'&#9654;')+'</span>'
+      : '<span class="wb-twist wb-twist-ph"></span>';
     html+='<li><div class="wb-node'+on+'" data-fid="'+esc(f.id)+'">'+
-      '<span class="wb-label" data-open="'+esc(f.id)+'" title="单击打开；双击改名"><b>'+(hasSub?'&#128193;':'&#128220;')+'</b><span class="wb-nm" data-ren="'+esc(f.id)+'">'+esc(f.name)+'</span>'+(cnt?' <span style="color:#7b52ab;font-size:11px">('+cnt+'词)</span>':'')+'</span>'+
+      twist+
+      '<span class="wb-label" data-open="'+esc(f.id)+'" title="单击打开；双击改名；点箭头展开/收起"><b>'+(hasSub?'&#128193;':'&#128220;')+'</b><span class="wb-nm" data-ren="'+esc(f.id)+'">'+esc(f.name)+'</span>'+(cnt?' <span style="color:#7b52ab;font-size:11px">('+cnt+'词)</span>':'')+'</span>'+
       '<button class="wb-mini" data-addsub="'+esc(f.id)+'" title="在这里加子文件夹">+</button>'+
       '<button class="wb-mini" data-delf="'+esc(f.id)+'" title="删除此文件夹">&times;</button></div>'+
       '<div class="wb-inline-add hidden" data-inline="'+esc(f.id)+'"><input placeholder="子文件夹名，回车确定"><button class="wb-mini" data-inline-go="'+esc(f.id)+'">建</button><button class="wb-mini" data-inline-cancel="1">×</button></div>';
-    if(hasSub)html+='<ul>'+wbTreeHTML(f.id,depth+1)+'</ul>';
+    if(hasSub)html+='<ul class="'+(opened?'':'hidden')+'">'+wbTreeHTML(f.id,depth+1)+'</ul>';
     html+='</li>';
   });
   return html;
@@ -1969,7 +1978,16 @@ function renderWbTree(){
 /* 打开文件夹：载入该文件夹的词库 */
 function wbOpen(id){
   WB_CUR=id;WB_ITEMS=(WB.banks[id]||[]).map(function(x){return {hanzi:x.hanzi||'',pinyin:x.pinyin||'',en:x.en||'',group:x.group||'',parts:x.parts||'',img:x.img||'',audio:x.audio||'',tts:x.tts||'',useAuto:!!x.useAuto,accent:x.accent||'',voice:x.voice||'',rate:x.rate||''}});
-  renderWbTree();renderWbRows();$('#wbStatus').textContent='';
+  /* 关键：单击打开时绝不重建树 DOM，否则第二次点击落在新节点上，dblclick 永远不触发 */
+  var nodes=$('#wbTree').querySelectorAll('.wb-node');
+  for(var i=0;i<nodes.length;i++){
+    if(nodes[i].getAttribute('data-fid')===id)nodes[i].classList.add('on');
+    else nodes[i].classList.remove('on');
+  }
+  var f=wbFolder(id),path=f?wbPath(f.id).join(' / '):'';
+  $('#wbPath').textContent=path||'选择一个课文件夹开始添加生词';
+  $('#wbTitle').textContent=f?f.name:'词句库';
+  renderWbRows();$('#wbStatus').textContent='';
   wbFixBadEn();
   wbRetryEmptyEn();
 }
@@ -2005,7 +2023,8 @@ function wbBeginRename(id,span){
   function finish(save){
     if(done)return;done=true;
     var v=inp.value;
-    if(save)wbRenameFolder(id,v);else renderWbTree();
+    var ok=save?wbRenameFolder(id,v):false;
+    if(!ok)renderWbTree();  /* 空名/未改动也要把输入框还原成文字 */
   }
   inp.addEventListener('click',function(e){e.stopPropagation()});
   inp.addEventListener('dblclick',function(e){e.stopPropagation()});
@@ -2641,6 +2660,18 @@ function initWordBank(){
     if(r){e.preventDefault();e.stopPropagation();wbBeginRename(r.getAttribute('data-ren'),r)}
   });
   $('#wbTree').addEventListener('click',function(e){
+    /* 箭头：展开/收起（只切子ul，不重建树，避免打断双击） */
+    var tw=e.target.closest('[data-twist]');
+    if(tw){
+      var tid=tw.getAttribute('data-twist');
+      WB.open=WB.open||{};
+      WB.open[tid]=!wbIsOpen(tid);
+      try{localStorage.setItem(WB_KEY,JSON.stringify(WB))}catch(e){}
+      var li=tw.closest('li'),sub=li?li.querySelector(':scope > ul'):null;
+      if(sub)sub.classList.toggle('hidden',!wbIsOpen(tid));
+      tw.textContent=wbIsOpen(tid)?'\u25bc':'\u25b6';
+      return;
+    }
     var go=e.target.closest('[data-inline-go]');
     if(go){
       var box=go.closest('.wb-inline-add'),inp=box.querySelector('input'),nm=(inp.value||'').trim();
@@ -2653,7 +2684,17 @@ function initWordBank(){
     if(d){
       var nmEl=e.target.closest('[data-ren]');
       if(nmEl&&nmEl.querySelector('input'))return;
-      wbOpen(d.getAttribute('data-open'));return;
+      var oid=d.getAttribute('data-open');
+      /* 单击打开时自动展开其子文件夹，并把箭头同步成 ▼ */
+      varoli=d.closest('li'),osub=oli?oli.querySelector(':scope > ul'):null;
+      if(osub){
+        WB.open=WB.open||{};WB.open[oid]=true;
+        try{localStorage.setItem(WB_KEY,JSON.stringify(WB))}catch(e){}
+        osub.classList.remove('hidden');
+        var otw=oli.querySelector(':scope > .wb-node > .wb-twist');
+        if(otw&&!otw.classList.contains('wb-twist-ph'))otw.textContent='\u25bc';
+      }
+      wbOpen(oid);return;
     }
     var a=e.target.closest('[data-addsub]');
     if(a){
