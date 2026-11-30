@@ -12,8 +12,8 @@
    · 以 // 开头的行是说明文字，会被忽略。
 
    本网站目前的教材：
-       · 中文（小学·暨南大学版）（123 条链接）
-       · YCT标准教程（135 条链接）
+       · 中文（小学·暨南大学版）（127 条链接）
+       · YCT标准教程（139 条链接）
        · 幼儿汉语（26 条链接）
        · 汉语拼音（0 条链接）
 
@@ -24,7 +24,7 @@
 const LINK_DATA = `
 
 // ---------------------------------------------------------
-// 中文（小学·暨南大学版）（123 条）
+// 中文（小学·暨南大学版）（127 条）
 // ---------------------------------------------------------
 中文（小学·暨南大学版）|第一册|第一单元|第一课|@主题|识字（一）
 中文（小学·暨南大学版）|第一册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1185045722/%E4%B8%801%E8%AF%86%E5%AD%97%E4%B8%80%E8%8B%B1%E8%AF%AD%E8%A7%A3%E9%87%8A-flash-cards/?i=3vrcho&x=1jqt
@@ -70,6 +70,11 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第一册|第三单元|第七课|字词识记|Wordwall|https://wordwall.net/resource/122339785
 中文（小学·暨南大学版）|第一册|第三单元|第七课|听力练习|Wordwall|https://wordwall.net/resource/122341875
 中文（小学·暨南大学版）|第一册|第三单元|第七课|打字练习|Blooket|https://play.blooket.com/play?hwId=6adf3b2a650eac5c6f016f3d
+中文（小学·暨南大学版）|第一册|第三单元|第八课|@主题|我的家
+中文（小学·暨南大学版）|第一册|第三单元|第八课|字词学习|Quizlet|https://quizlet.com/ie/1240701663/%E4%B8%808%E6%88%91%E7%9A%84%E5%AE%B6-flash-cards/?i=3vrcho&x=1qqt
+中文（小学·暨南大学版）|第一册|第三单元|第八课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mx20cq89
+中文（小学·暨南大学版）|第一册|第三单元|第八课|字词理解|Wordwall|https://wordwall.net/resource/125049599?wwmethod=link&wwref=9p69boa3npo9oxb6vlun
+中文（小学·暨南大学版）|第一册|第三单元|第八课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b0c4ff089e25bbe57406809
 中文（小学·暨南大学版）|第二册|第一单元|第一课|@主题|在中文学校
 中文（小学·暨南大学版）|第二册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1203330992/%E4%BA%8C1%E5%9C%A8%E4%B8%AD%E6%96%87%E5%AD%A6%E6%A0%A1-flash-cards/?i=3vrcho&x=1qqt
 中文（小学·暨南大学版）|第二册|第一单元|第一课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mvqy6us5ae2e
@@ -167,10 +172,10 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第五册|第一单元|第二课|字词理解|Wordwall|https://wordwall.net/resource/120809869
 中文（小学·暨南大学版）|第五册|第一单元|第二课|听力练习|Wordwall|https://wordwall.net/resource/120810301
 中文（小学·暨南大学版）|第五册|第一单元|第二课|句子顺序|Wordwall|https://wordwall.net/resource/120810482
-中文（小学·暨南大学版）|第五册|第一单元|第二课|打字练习|Blooket|https://play.blooket.com/play?hwId=6ac516160e77297cabe5325b
+中文（小学·暨南大学版）|第五册|第一单元|第二课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b071880345c42c746856640
 
 // ---------------------------------------------------------
-// YCT标准教程（135 条）
+// YCT标准教程（139 条）
 // ---------------------------------------------------------
 YCT标准教程|第一册|全册12课|第一课|字词学习|Quizlet|https://quizlet.com/ie/1112022676/%E4%B8%801%E4%BD%A0%E5%A5%BD%E6%8B%BC%E9%9F%B3-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第一册|全册12课|第一课|听力练习|Wordwall|https://wordwall.net/resource/86361339
@@ -322,6 +327,14 @@ YCT标准教程|第三册|全册12课|第七课|字词理解|Wordwall|https://wo
 YCT标准教程|第三册|全册12课|第七课|听力练习|Wordwall|https://wordwall.net/resource/122739924
 YCT标准教程|第三册|全册12课|第七课|句子练习|Wordwall|https://wordwall.net/resource/122753982
 YCT标准教程|第三册|全册12课|第七课|打字练习|Blooket|https://play.blooket.com/play?hwId=6ae611a32412fb3b434daa88
+YCT标准教程|第三册|全册12课|第八课|@主题|下雪了
+YCT标准教程|第三册|全册12课|第八课|字词学习|Quizlet|https://quizlet.com/ie/1239715500/%E4%B8%898%E4%B8%8B%E9%9B%AA%E4%BA%86-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第三册|全册12课|第九课|@主题|笑一笑
+YCT标准教程|第三册|全册12课|第九课|字词学习|Quizlet|https://quizlet.com/ie/1239721782/%E4%B8%899%E7%AC%91%E4%B8%80%E7%AC%91-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第三册|全册12课|第十课|@主题|谁跑得快
+YCT标准教程|第三册|全册12课|第十课|字词学习|Quizlet|https://quizlet.com/ie/1240163159/%E4%B8%8910%E8%B0%81%E8%B7%91%E5%BE%97%E5%BF%AB-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第三册|全册12课|第十一课|@主题|妈妈把糖给了弟弟
+YCT标准教程|第三册|全册12课|第十一课|练习|Quizlet|https://quizlet.com/ie/1240175967/%E4%B8%8911%E5%A6%88%E5%A6%88%E6%8A%8A%E7%B3%96%E7%BB%99%E5%BC%9F%E5%BC%9F%E4%BA%86-%E8%8B%B1%E8%AF%AD-flash-cards/?i=3vrcho&x=1jqt
 
 // ---------------------------------------------------------
 // 幼儿汉语（26 条）
