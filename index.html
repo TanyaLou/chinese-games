@@ -641,12 +641,64 @@
             document.getElementById('currentTime').textContent = dateTimeStr;
         }
 
-        // 更新访问人数
+        // ===== 网站访问人数：云端连续计数 =====
+        // 数字存在云端公共计数服务（所有访客共享同一个数字），
+        // 清浏览器缓存 / 换设备 / 换浏览器都不会让数字归零。
+        // localStorage 只作"网络不通时的临时显示"，不再是计数来源。
+        const VISIT_NS = 'lizhongcicc';   // 命名空间：学校专属，防止别人猜到乱加
+        const VISIT_KEY = 'home-visits';  // 计数器名称
+        const VISIT_APIS = [
+            'https://tallywire.cronpulse.workers.dev/hit/' + VISIT_NS + '/' + VISIT_KEY,
+            'https://abacus.jasoncameron.dev/hit/' + VISIT_NS + '/' + VISIT_KEY
+        ];
+        const VISIT_CACHE = 'siteVisitCountCloud';
+
+        function showVisitCount(n) {
+            const el = document.getElementById('visitorCount');
+            if (el) el.textContent = n;
+            try { localStorage.setItem(VISIT_CACHE, String(n)); } catch (e) {}
+        }
+
+        function fetchVisit(api) {
+            return new Promise(function (resolve, reject) {
+                let settled = false;
+                const timer = setTimeout(function () {
+                    if (!settled) { settled = true; reject(new Error('timeout')); }
+                }, 5000);
+                fetch(api, { cache: 'no-store' })
+                    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                    .then(function (d) {
+                        if (settled) return;
+                        settled = true; clearTimeout(timer);
+                        const v = parseInt(d.value, 10);
+                        if (isNaN(v)) throw new Error('bad value');
+                        resolve(v);
+                    })
+                    .catch(function (e) {
+                        if (!settled) { settled = true; clearTimeout(timer); reject(e); }
+                    });
+            });
+        }
+
         function updateVisitorCount() {
-            let visitCount = localStorage.getItem('siteVisitCount');
-            if (!visitCount) { visitCount = 1; } else { visitCount = parseInt(visitCount) + 1; }
-            localStorage.setItem('siteVisitCount', visitCount);
-            document.getElementById('visitorCount').textContent = visitCount;
+            // 先显示上次缓存的数字，避免等待网络时出现 0
+            let cached = 0;
+            try { cached = parseInt(localStorage.getItem(VISIT_CACHE), 10) || 0; } catch (e) {}
+            if (cached > 0) showVisitCount(cached);
+
+            // 依次尝试云端服务；成功则用云端数字（保证所有访客看到同一个数）
+            let i = 0;
+            function next() {
+                if (i >= VISIT_APIS.length) {
+                    // 全部失败：保留缓存数字，绝不归零
+                    if (cached <= 0) showVisitCount('—');
+                    return;
+                }
+                fetchVisit(VISIT_APIS[i++]).then(function (v) {
+                    showVisitCount(v);
+                }).catch(next);
+            }
+            next();
         }
 
         // 调整教材容器布局
