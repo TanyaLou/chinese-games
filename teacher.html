@@ -623,12 +623,12 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
       <button class="tab" data-view="library">教材文件夹 <span class="small-en">Library</span></button>
       <button class="tab" data-view="wordbank">词句库 <span class="small-en">Word bank</span></button>
       <button class="tab" data-view="design">设计游戏 <span class="small-en">Design</span></button>
-      <button class="tab" data-view="howto">游戏玩法 <span class="small-en">How to play</span></button>
       <button class="tab" data-view="worksheet">试卷生成器 <span class="small-en">Worksheet</span></button>
-      <button class="tab" data-view="help">使用说明 <span class="small-en">Help</span></button>
+      <button class="tab" data-view="howto">玩法说明 <span class="small-en">Guide</span></button>
     </div>
     <a class="hbtn-ext" href="https://www.ilovepdf.com/zh-cn" target="_blank" rel="noopener noreferrer" title="PDF 合并 / 拆分 / 压缩 / 转 Word 等在线工具（外部网站，新窗口打开）">PDF实用转换工具I&#10084;PDF</a>
     <button class="hbtn" id="btnLzDir" title="选一次项目文件夹，本页所有导出直接存进去；不影响其他网站，也不改 Chrome 下载设置">&#128193; 导出到项目文件夹</button>
+    <a class="hbtn" id="btnGhUploadRoot" href="#" target="_blank" rel="noopener" title="打开 GitHub 仓库上传页；平时用一键上传.bat 更省事">&#11093; 打开 GitHub 上传页</a>
     <button class="hbtn" id="btnSettings">&#9881; 设置</button>
   </header>
 
@@ -769,25 +769,23 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
             <div class="wb-meta" id="wbMeta">一词一行：<b>词句 | 拼音 | 英文 | 分类 | 部件</b>（也可用空格、丨或 - 分隔，兼容 Quizlet / Wordwall / Blooket）；输入词句后<b>拼音和英文会自动生成</b>（生词联网补英文，结果会缓存，下次离线也能用）。右侧 <b>🔊</b>=系统朗读、<b>🎤</b>=自己的录音，两种声音都能带进游戏。<b>分类</b>=语义类别，<b>部件</b>=汉字拆分；都可留空。改完自动保存。</div>
             <!-- ===== ☁ 上传到 GitHub 专区（会传到云端的内容都放这里） ===== -->
             <div class="wb-ghzone">
-              <div class="wb-ghzone-hd"><span class="dot"></span>☁ 需要上传到 GitHub 的内容 <span class="small-en">Save to GitHub · 清缓存/换电脑都不怕</span></div>
+              <div class="wb-ghzone-hd"><span class="dot"></span>☁ 需要上传到 GitHub 的内容 <span class="small-en">Saved via GitHub · 双击一键上传.bat 即可，清缓存/换电脑都不怕</span></div>
               <div class="wb-ghcard">
                 <div class="wb-ghcard-info">
                   <b>① 词库整库备份 / Word bank backup</b>
-                  <p>点「备份整库 JSON」下载 <code>词库备份.json</code>（含所有文件夹和词条）→ 打开 GitHub 上传页 → 把文件拖进<b>仓库根目录</b>（和 teacher.html 同一层）→ 提交。以后清缓存或换电脑，页面会自动提示一键恢复。</p>
+                  <p>点「备份整库 JSON」下载 <code>词库备份.json</code>（含所有文件夹和词条）→ 放进项目文件夹，双击 <code>一键上传.bat</code> 就会自动传进<b>仓库根目录</b>（和 teacher.html 同一层）。以后清缓存或换电脑，页面会自动提示一键恢复。</p>
                 </div>
                 <div class="wb-ghcard-btns">
                   <button class="wb-btn primary" id="wbZoneBackup" title="把整个词库下载成一个 JSON 文件">&#8595; 备份整库 JSON</button>
-                  <a class="wb-btn gh-open" id="wbZoneBackupGh" href="#" target="_blank" rel="noopener">&#11093; 打开 GitHub 上传页</a>
                 </div>
               </div>
               <div class="wb-ghcard">
                 <div class="wb-ghcard-info">
                   <b>② 语音清单 + 真实音频 / Voice &amp; audio</b>
-                  <p>点「导出语音清单 + 音频」→ 里面可导出词句清单、复制要传的文件名；再用「一键生成语音」工具生成 mp3，把 <code>audio/</code> 文件夹和 <code>voices.js</code> 一起传到<b>仓库根目录</b>，全校就能听到真实声音。</p>
+                  <p>点「导出语音清单 + 音频」→ 里面可导出词句清单、复制要传的文件名；再用「一键生成语音」工具生成 mp3，把 <code>audio/</code> 文件夹和 <code>voices.js</code> 一起放进项目文件夹，双击 <code>一键上传.bat</code> 即可，全校就能听到真实声音。</p>
                 </div>
                 <div class="wb-ghcard-btns">
                   <button class="wb-btn primary" id="wbZoneVoice" title="导出语音清单并查看音频上传说明">&#9835; 导出语音清单 + 音频</button>
-                  <a class="wb-btn gh-open" id="wbZoneVoiceGh" href="#" target="_blank" rel="noopener">&#11093; 打开 GitHub 上传页</a>
                 </div>
               </div>
             </div>
@@ -835,14 +833,13 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
       <h3>&#9835; 语音清单 + 真实音频 / Voice &amp; audio</h3>
       <p class="wb-media-note" style="font-size:13px;line-height:1.9">
         真实声音要发给别的老师，需要把 <b>audio 文件夹</b> 和 <b>voices.js</b> 上传到 GitHub 仓库（和 teacher.html 同一层）。<br>
-        网页本身没法直接传文件到服务器 —— 点下面按钮会打开 GitHub 上传页，把文件<b>拖进去</b>再提交即可。
+        网页本身没法直接传文件到服务器 —— 用顶部「⭕ 打开 GitHub 上传页」把文件<b>拖进去</b>提交，或放进项目文件夹双击 <code>一键上传.bat</code>。
       </p>
       <div class="wb-imp-preview" id="wbAudioShareInfo">正在读取本机音频状态…</div>
       <div class="btns" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
         <button class="wb-btn primary" id="wbAudioJobs">&#9835; 导出语音清单</button>
         <button class="wb-btn" id="wbAudioPath">&#128193; 音频文件夹在哪</button>
         <button class="wb-btn" id="wbAudioCopyNames">&#128203; 复制要传的文件名</button>
-        <a class="wb-btn primary" id="wbAudioGhLink" href="#" target="_blank" rel="noopener">&#11093; 打开 GitHub 上传页</a>
         <button class="wb-btn" id="wbAudioShareClose">关闭</button>
       </div>
     </div></div>
@@ -1095,11 +1092,6 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
     <!-- ============ HOW TO PLAY ============ -->
     <div class="view hidden card pad" id="view-howto">
       <div class="help" id="howtoBody"></div>
-    </div>
-
-    <!-- ============ HELP ============ -->
-    <div class="view hidden card pad" id="view-help">
-      <div class="help" id="helpBody"></div>
     </div>
 
   </div>
@@ -2953,8 +2945,7 @@ function initWordBank(){
   $('#wbZoneVoice').addEventListener('click',wbAudioShareOpen);
   $('#wbAudioJobs').addEventListener('click',wbExportJobs);
   var ghRoot='https://github.com/'+GH_REPO+'/upload/'+GH_BRANCH+'/';
-  $('#wbZoneBackupGh').href=ghRoot;
-  $('#wbZoneVoiceGh').href=ghRoot;
+  $('#btnGhUploadRoot').href=ghRoot;
   /* 导出词库（绑定放在 boot，避免依赖词句库页是否打开过） */
   $('#wbExport').addEventListener('click',wbExportOpen);
   $('#wbExClose').addEventListener('click',function(){$('#wbExportBox').classList.add('hidden')});
@@ -2974,7 +2965,6 @@ function initWordBank(){
   $('#wbAudioShareBox').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden')});
   $('#wbAudioPath').addEventListener('click',function(){var p=location.href.split('/').slice(0,-1).join('/');showModal('音频文件夹位置 / Audio folder','音频在 teacher.html 旁边的 audio 文件夹里。\n'+p+'/audio/\n\n找不到就说明还没生成 —— 先跑「一键生成语音」。')});
   $('#wbAudioCopyNames').addEventListener('click',wbAudioShareCopy);
-  $('#wbAudioGhLink').addEventListener('click',function(){this.href='https://github.com/'+GH_REPO+'/upload/'+GH_BRANCH+'/'});
   $('#wbUploadBtn').addEventListener('click',function(){$('#wbUpload').click()});
   $('#wbUpload').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)wbUpload(f);e.target.value=''});
   $('#wbSave').addEventListener('click',function(){if(wbSave())toast('词库已保存 / Saved')});
@@ -3013,6 +3003,7 @@ function initWordBank(){
   var _audClear=$('#wbMediaAudClear');if(_audClear)_audClear.addEventListener('click',function(){var it=WB_ITEMS[WB_MEDIA_IDX];if(it){it.audio='';it.useAuto=false;wbMediaSave();wbMediaPreview();toast('录音已清除 / Cleared')}});
 }
 function goView(v,fromHash){
+  if(v==='help')v='howto'; /* 旧 #v=help 链接自动转到合并后的玩法说明页 */
   var el=$('#view-'+v);if(!el)v='home';
   $$('header .tab').forEach(function(x){x.classList.toggle('on',x.dataset.view===v)});
   $$('.view').forEach(function(x){x.classList.add('hidden')});
@@ -3326,93 +3317,46 @@ var HOWTO=[
 ];
 function renderHowto(){
   var b=$('#howtoBody');if(!b)return;
-  b.innerHTML='<h3>每个游戏怎么玩 / How to play each game</h3>'+
-   '<p>这里只讲玩法，方便你备课时快速选游戏。<b>点开游戏不会看到这一页，打印出来的纸上也不会有这一页。</b>每个纸质游戏自己的 A4 纸上仍带一份简化玩法给学生。</p>'+
+  b.innerHTML=
+   '<h3>这个板块是做什么的 / What this is</h3>'+
+   '<p>给 LiZhong 的面授课用的课堂游戏与试卷生成器：把本课词句贴进来，选一个模板就能投屏或打印，同一份词句可以一键换模板。这一页是<b>教师专用说明</b>，不会出现在课堂舞台，也不会印发给学生（纸质游戏自带一份简化玩法）。</p>'+
+   '<p class="en">A staff-only kit for in-person lessons. Paste the words once, pick a game or worksheet, then project it or print it. These notes never appear on the classroom stage or on printed sheets.</p>'+
+   '<h3>四步走 / Four steps</h3><ul>'+
+   '<li><b>1 选归档位置</b>：教材 → 册 → 单元 → 课，沿用网站现有的 4 本教材目录（读的是同一个 <code>data.js</code>）。</li>'+
+   '<li><b>2 填词句</b>：词汇表模式每行 <code>词语 | 拼音 | 英文释义</code>，后两项可省略；问答题模式每行 <code>问题 | 答案 | 干扰项/干扰项</code>。</li>'+
+   '<li><b>3 选模板 / 出卷</b>：14 个游戏模板，或切到「试卷生成器」用 10 种题型出卷；两处共用同一份词句。</li>'+
+   '<li><b>4 用起来</b>：投屏点「全屏投屏」+「投屏控场」；要纸点「下载 A4 版」或「打印 / 存 PDF」；最后点「存入教材文件夹」归档。</li></ul>'+
+   '<h3>下载 A4 / 存 PDF / Download &amp; print</h3><ul>'+
+   '<li><b>⬇ 下载 A4 版</b>：生成自包含、离线可用的 .html，可存 U 盘、发微信、拷到教室电脑；任何浏览器打开都能打印成 A4，也能另存 PDF。</li>'+
+   '<li><b>🖨 打印 / 存 PDF</b>：直接调浏览器打印；在打印对话框把目标改成「另存为 PDF」，记得勾选「背景图形」，田字格和棋盘底色会更清楚。</li>'+
+   '<li>每张纸按 A4 排好版并自动分页（A/B 纸两页、题卡 + 答案两页），页脚带学校名和姓名/日期栏。</li></ul>'+
+   '<p class="en">Chinese fonts would need embedding for a one-click PDF, so the printable HTML plus Save-as-PDF route stays offline, exact A4, and dependency-free.</p>'+
+   '<h3>投屏控场 / Projection control</h3>'+
+   '<p>点舞台上方「投屏控场」展开通用工具条，对 14 个模板都适用：随机抽词、掷骰子（配课堂棋盘）、30/60/90 秒倒计时、公布答案、小组计分（可加组 / 减组，与「小组 PK」同步）。工具条打印时自动隐藏，全屏时可用。</p>'+
+   '<p class="en">Paper for the pupils, screen for the teacher. The control bar is hidden when printing and stays available in fullscreen.</p>'+
+   '<h3>试卷生成器 / Worksheet generator</h3><ul>'+
+   '<li><b>10 种题型</b>：看拼音写汉字、找词标注 / 写拼音、听写、作文、连线、造句、看英文写词语、选词填空、词语描红、命题作文。命题作文的题目自动带出本课课文主题（读同一个 <code>data.js</code>），也可手动改。</li>'+
+   '<li>每种题型可单独勾选、设题数或田字格个数；卷头姓名 / 班级 / 日期 / 得分栏可开关；可附一页参考答案（只给老师）。</li>'+
+   '<li><b>⬇ 下载 Word (.doc)</b>：可在 Word / WPS 里直接改题目、增删格子；<b>💾 存入教材文件夹</b>会归档整份配置，其他老师点「打开」可还原全部勾选项。</li></ul>'+
+   '<h3>每个游戏怎么玩 / How to play each game</h3>'+
+   '<p>下面 14 个游戏逐个列出玩法步骤：线上 / 投屏 7 个，不插电 / 打印 7 个。点开游戏不会看到这一页，打印出来的纸上也不会有这一页。</p>'+
    '<div class="howto-head">&#128187; 线上 / 投屏游戏 7 个 <span class="small-en">On-screen · 7</span></div>'+
    '<div class="howto-grid">'+HOWTO.filter(function(x){return x.g==='online'}).map(howtoCard).join('')+'</div>'+
-   '<div class="howto-head paper">&#9986; 不插电 / 打印游戏 7 个 <span class="small-en">Paper & unplugged · 7</span></div>'+
+   '<div class="howto-head paper">&#9986; 不插电 / 打印游戏 7 个 <span class="small-en">Paper &amp; unplugged · 7</span></div>'+
    '<div class="howto-grid">'+HOWTO.filter(function(x){return x.g==='paper'}).map(howtoCard).join('')+'</div>'+
-   '<p class="en">A teacher-only reference. These notes never appear on the classroom stage or on printed sheets.</p>';
+   '<p class="en">Each paper game carries a short bilingual how-to-play note and sentence stems so pupils can start without extra explanation.</p>'+
+   '<h3>文件到底存在哪 / Where your files live</h3>'+
+   '<p><b>游戏和试卷</b>存在 <code>localStorage</code>（约 5 MB，本机本浏览器）；<b>词库</b>存在本机，可点「备份整库 JSON」放进项目文件夹上传，实现云端找回；<b>全校共享文件</b>存在 GitHub 仓库 <code>library/</code>，网页只读列出。</p>'+
+   '<p><b>重点</b>：纯静态网页没有服务器，A 电脑上的东西 B 电脑不会自动看到。要共享就把文件放进 GitHub 仓库（约 1 分钟后全校刷新可见），或导出 JSON 发给同事导入。</p>'+
+   '<p class="en">A static page has no server. Share files through the GitHub repository, or export/import a JSON file.</p>'+
+   '<h3>口令 / Passcode</h3><p>初始 <code>lizhong2026</code>，在「设置」里可改。它只是把教师区和学生区隔开，不是加密；请不要在这里放学生个人信息。</p>'+
+   '<h3>全校资料库（GitHub）/ Shared staff library</h3>'+
+   '<p>上传到仓库 <code>library/</code> 的材料会自动列进「教材文件夹」下半部分，标着「全校共享 · 只读」蓝框。可预览、下载，不能在网页里改名或删除 —— 要改请到 GitHub 网页操作。读取用公开 API，不用登录；结果缓存 10 分钟，点「↻ 刷新全校资料库」可立即重读。别人提交后约 1 分钟 Pages 重建，刷新页面才看得到。</p>'+
+   '<p class="en">Files in library/ are listed read-only via the public GitHub API, no login or token. Cached for 10 minutes; allow about 1 minute for Pages to rebuild.</p>';
 }
 function howtoCard(x){
   return '<div class="howto-card '+x.g+'"><h4>'+esc(x.n)+'</h4><div class="en">'+esc(x.en)+'</div><span class="who">'+esc(x.who)+'</span><ol>'+x.s.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol></div>';
 }
-function renderHelp(){
-  $('#helpBody').innerHTML=
-   '<h3>这个板块是做什么的 / What this is</h3>'+
-   '<p>给 LiZhong 的面授课用的课堂游戏生成器。老师把本课要练的词句贴进来，选一个游戏模板，右侧舞台立刻变成可以投屏给全班玩的游戏，或一份可直接打印的 A4 纸；同一份词句可以一键换成别的模板，不用重新录入。</p>'+
-   '<p class="en">A staff-only kit for in-person lessons. Paste this lesson\'s words once, pick a game, then project it or print it. Switch templates without retyping anything.</p>'+
-   '<h3>四步走 / Four steps</h3><ul>'+
-   '<li><b>1 选归档位置</b>：教材 → 册 → 单元 → 课，沿用网站现有的 4 本教材目录（读的是同一个 <code>data.js</code>）。</li>'+
-   '<li><b>2 填词句</b>：词汇表模式每行 <code>词语 | 拼音 | 英文释义</code>，后两项可省略；问答题模式每行 <code>问题 | 答案 | 干扰项/干扰项</code>。</li>'+
-   '<li><b>3 选模板</b>：投屏竞赛 4 个、字词操练 3 个、打印纸 2 个、<b>不插电多人 5 个</b>，共 14 个。点「生成游戏」后模板 chips 可随时切换，内容不变。</li>'+
-   '<li><b>4 用起来</b>：投屏就点「全屏投屏」+「投屏控场」；要纸就点「下载 A4 版」或「打印 / 存 PDF」；最后点「存入教材文件夹」归档。</li></ul>'+
-   '<h3>投屏竞赛 4 个 / On-screen</h3><ul>'+
-   '<li><b>Quiz 抢答</b>：四选一，自动从其他词生成干扰项，可计时、计分、全屏。</li>'+
-   '<li><b>听力选词</b>：听录音或系统朗读，四选一选出听到的词句；答对显示拼音与释义，可反复播放。</li>'+
-   '<li><b>幸运转盘</b>：大转盘 + 右侧大字结果卡，转到哪个词就齐读或造句。<b>v3：</b>盘和字都放大，选中内容显示在转盘右侧。</li>'+
-   '<li><b>小组 PK</b>：2–8 组计分板，<b>「＋ 加一组 / － 减一组」</b>都可点，组数与「投屏控场」计分条<b>永远一致</b>（v3 起共用一套数据）。可从本课词句随机抽题。</li></ul>'+
-   '<h3>字词操练 3 个 / Drills</h3><ul>'+
-   '<li><b>闪卡</b>：点击翻面看拼音 / 释义，适合导入新课。</li>'+
-   '<li><b>记忆翻牌</b>：8 对配对，计步数，适合复习。</li>'+
-   '<li><b>词语搜索</b>：在汉字方阵里找本课词句，点首字即高亮整词；可显示答案、打印成纸。</li></ul>'+
-   '<h3>打印纸 2 个 / Printables</h3><ul>'+
-   '<li><b>词卡 / 词语表</b>：A4 田字格词卡，可打印描红。</li>'+
-   '<li><b>Bingo 纸</b>：一次生成 4 张不同的 3×3 纸，可分组使用。</li></ul>'+
-   '<h3>不插电 · 多人参与 5 个 / Unplugged multiplayer（v2 新增）</h3>'+
-   '<p>这一组专门给<b>断电、没有投影、或想让学生动起来</b>的面授课：学生手里是纸，两人或小组一起玩，老师只用一张控场条掌握节奏。</p><ul>'+
-   '<li><b>信息差 A/B 纸</b>：两人一组，A 纸缺意思、B 纸缺词语，不给对方看，必须用中文互相提问补全。交际法课堂最经典的活动。</li>'+
-   '<li><b>多米诺骨牌</b>：2–4 人轮流出牌，右词接左词，出牌要读词造句，先出完者赢。A4 可剪裁。</li>'+
-   '<li><b>课堂棋盘（蛇形棋）</b>：2–4 人共用一张棋盘，掷骰走格，落格读词/造句，含前进后退格，先到终点者赢。</li>'+
-   '<li><b>句子积木卡</b>：词块剪开打乱，小组比赛拼回原句；另附一张答案纸，可下课前才发。</li>'+
-   '<li><b>走动采访卡</b>：全班起立找不同同学用中文问答、集 3 个签名，再向全班汇报。</li></ul>'+
-   '<p class="en">Each sheet includes a bilingual how-to-play note and sentence stems (请问……？／再说一遍，好吗？) so pupils can start without extra explanation.</p>'+
-   '<h3>下载 A4 / 存 PDF / Download & print</h3><ul>'+
-   '<li><b>⬇ 下载 A4 版</b>：生成一个<b>自包含、离线可用</b>的 .html 文件，可存 U 盘、发微信、复制到教室电脑；任何浏览器打开都能打印成 A4，也能另存 PDF。文件里已内嵌全部排版样式，不依赖网络。</li>'+
-   '<li><b>🖨 打印 / 存 PDF</b>：直接调浏览器打印。在打印对话框把「目标 / Destination」改成「另存为 PDF / Save as PDF」，就得到 PDF 文件。打印时勾选「背景图形」，田字格和棋盘底色会更清楚。</li>'+
-   '<li>每张纸都按 A4 排好版并自动分页（A/B 纸两页、题卡 + 答案两页），页脚带学校名和姓名/日期栏。</li></ul>'+
-   '<p class="en">Why not a one-click .pdf button? Chinese fonts would need embedding, which means a large CDN dependency. The printable file + "Save as PDF" route is offline, exact A4, and works in Ireland and China alike.</p>'+
-   '<h3>投屏控场 / Projection control</h3>'+
-   '<p>点舞台上方「投屏控场」会展开一条通用工具条，<b>对 12 个模板都适用</b>：随机抽词、掷骰子（配课堂棋盘）、30/60/90 秒倒计时、公布答案、小组计分（可加组 / 减组，与「小组 PK」同步）。它和学生手里的纸是配套的 —— 纸给学生动手动口，屏给老师控节奏；工具条打印时会自动隐藏，全屏时可用。</p>'+
-   '<p class="en">Paper for the pupils, screen for the teacher. The control bar is hidden automatically when printing and stays available in fullscreen.</p>'+
-   '<h3>试卷生成器 / Worksheet generator（v3 新增）</h3>'+
-   '<p>顶部第 2 个栏目「试卷生成器」是独立模块，和「设计游戏」<b>共用同一份词句</b>：在设计页填好本课词句，切过来直接出卷，不用来回复制。</p><ul>'+
-   '<li><b>10 种题型</b>：看拼音写汉字、找词标注 / 写拼音、听写（只设田字格个数）、作文（只设田字格个数）、连线、造句，另加 <b>看英文写词语、选词填空、词语描红、命题作文</b>。命题作文的题目会<b>自动带出本课课文主题</b>（读同一个 <code>data.js</code>），也可手动改。</li>'+
-   '<li>每种题型可单独勾选、设题数或田字格个数；卷头姓名 / 班级 / 日期 / 得分栏可开关；可附一页<b>参考答案</b>（只给老师）。</li>'+
-   '<li><b>⬇ 下载 Word (.doc)</b>：得到可在 Word / WPS 里<b>直接改题目、增删格子</b>的文件（田字格用表格实现，Word 里也能编辑）；另存为 .docx 或导出 PDF 都行。</li>'+
-   '<li><b>🖨 打印 / 存 PDF</b> 与 <b>⬇ 下载 A4 离线版</b>与游戏区用法一致；<b>💾 存入教材文件夹</b>会把整份试卷配置归档，其他老师点「打开」可还原全部勾选项。</li></ul>'+
-   '<p class="en">Ten section types, editable Word output, A4 print / PDF, and saving into the shared textbook folder. The composition topic is pulled automatically from this lesson in data.js.</p>'+
-   '<h3>v3 修好的几处 / Fixes in v3</h3><ul>'+
-   '<li>小组 PK 与投屏控场条现在<b>共用一套小组数据</b>，题目页和计分板组数一致，并补上「－ 减一组」。</li>'+
-   '<li>幸运转盘放大、扇区字放大，选中内容改为<b>转盘右侧大字显示</b>。</li>'+
-   '<li>左侧改词句 / 换教材 / 切模板时，舞台会<b>自动同步刷新</b>，不再出现上方是旧词、下方是新内容的「上下不统一」。</li>'+
-   '<li>教师名单已加入 <b>向书亚 / Shuya Xiang</b>，署名框可直接下拉选择。</li></ul>'+
-   '<h3>目前是本地原型 / About this prototype</h3>'+
-   '<p>数据存在<b>这台电脑的这个浏览器</b>里（localStorage），不上传到任何服务器，也不需要账号。所以换一台电脑、换一个浏览器，暂时看不到别人存的游戏。</p>'+
-   '<p>同目录的 <code>classroom-games.js</code> 会被自动读取并合并进教材文件夹 —— 里面已预置 6 个示例游戏，打开「教材文件夹」就能看到按教材归档的样子。这个文件就是将来<b>全校共享库</b>的雏形。</p>'+
-   '<p>为了以后能平滑升级，已经留好三个出口：</p><ul>'+
-   '<li><b>分享链接 / Share link</b>：把整个游戏编码进网址，发到教师微信群，点开直接进课堂舞台，不用口令、不用等提交。适合临时用。</li>'+
-   '<li><b>导出 / 导入 JSON</b>：一个老师做好的游戏导出成文件，另一位老师「导入 JSON」即可合并到自己电脑。</li>'+
-   '<li><b>归档行 / Archive row</b>：生成一行 <code>教材|册|单元|课|名称|模板|作者|日期|内容</code> 文本，格式与现有 <code>links.js</code> 一致，将来接 GitHub 仓库或云数据库时可直接复用。</li></ul>'+
-   '<p class="en">Later, when you decide on school-wide sync, only the storage layer changes — the games, the printouts and the planning workflow stay exactly as they are.</p>'+
-   '<h3>v4 新增 / What is new in v4</h3><ul>'+
-   '<li><b>主页三个卡通入口</b>：进入备课台先看到「教材文件夹 / 设计游戏 / 试卷生成器」三个大按钮，教材文件夹排第一。顶部标签随时切换。</li>'+
-   '<li><b>教材文件夹折叠菜单</b>：按「教材 → 册 / 版本 → 课」三级折叠，默认收起，点标题栏展开或收起，也有「全部展开 / 全部收起」；搜索或筛选时自动展开结果。不同版本、不同课不再挤满一整页。</li>'+
-   '<li><b>v5 两个独立部分</b>：教材文件夹改成上下两块 —— <b>「我设计的游戏与试卷」（仅本机）</b> 和 <b>「全校共享资料库」（只读）</b>，各自独立折叠。本地做的线下材料<b>直接放自己电脑上即可</b>，不用再传进网页（传进来别的老师也看不到）。</li>'+
-   '<li><b>导出游戏包</b>：把本机设计的游戏 / 试卷打成一个 JSON，发到教师微信群，同事「导入」即可合并到自己的电脑。全校共享文件走 GitHub，不进游戏包。</li></ul>'+
-   '<p class="en">Home buttons, two stacked sections (local games vs read-only school library), three-level collapsible folders, and an exportable games pack.</p>'+
-   '<h3>文件到底存在哪 / Where your files actually live</h3>'+
-   '<p><b>游戏和试卷</b>存在 <code>localStorage</code>（约 5 MB，本机本浏览器）。<b>本地做的线下材料</b>请直接放在自己电脑的文件夹里，不用传进网页；<b>全校共享文件</b>存在 GitHub 仓库 <code>library/</code>，网页只读地列出来。</p>'+
-   '<p><b>重点</b>：纯静态网页没有服务器，A 电脑上的东西 B 电脑<b>不会自动看到</b>。所以要共享，就把文件传进 GitHub 仓库 <code>library/</code>（约 1 分钟后全校刷新可见）。免费途径与额度对比见随附的《文件保存与免费共享方案.md》。</p>'+
-   '<p class="en">A static page has no server. To share school-wide, upload files to the GitHub library/ folder; see the companion document for free options and limits.</p>'+
-   '<h3>口令 / Passcode</h3><p>初始 <code>lizhong2026</code>，在「设置」里可改。它只是把教师区和学生区隔开，不是加密；请不要在这里放学生个人信息。</p>'+
-   '<p class="en">Default passcode: lizhong2026. Change it in Settings. It separates the staff area from the student area, it is not encryption — please keep pupil data out of here.</p>'+
-   '<h3>全校资料库（GitHub）/ Shared staff library（v4.2）</h3>'+
-   '<p>上传到 GitHub 仓库 <code>library/</code> 的材料，会被本页自动列进教材文件夹下半部分<b>「全校共享资料库」</b>，单独按「教材 → 册 → 课」折叠显示，标着<b>「全校共享 · 只读」</b>蓝框。这类文件可以<b>预览、下载</b>，但不能在网页里改名或删除 —— 要改请到 GitHub 网页操作（每次改动都有记录，可回退）。</p>'+
-   '<p>读取用 GitHub 公开 API，<b>不用登录、不用密钥</b>；结果缓存 10 分钟，点「↻ 刷新全校资料库」可立即重读。别人提交后约 1 分钟 Pages 重新构建，<b>刷新页面</b>才看得到。离线、用 <code>file://</code> 双击打开、或 API 达到每小时 60 次上限时，共享区会显示提示，本机游戏照常可用。</p>'+
-   '<p class="en">Files in the repository library/ folder are listed here automatically, read-only, via the public GitHub API — no login or token. Cached for 10 minutes; use Refresh to re-read. Allow ~1 minute for GitHub Pages to rebuild.</p>';
-}
-
 /* ================= v3 · 试卷生成器 / Worksheet generator ================= */
 /* 10 种题型：用户指定 6 种 + 基于教材数据库补充 4 种 */
 var WS_TYPES=[
@@ -3672,7 +3616,7 @@ function openShared(payload){
     if(!g||!g.items||!g.items.length)throw new Error('empty');
     g.id='shared';
     $('#gate').classList.add('hidden');$('#app').classList.remove('hidden');
-    $$('header .tabs,#btnSettings,header .hbtn-site,#btnLzDir').forEach(function(x){x.classList.add('hidden')});
+    $$('header .tabs,#btnSettings,header .hbtn-site,#btnLzDir,#btnGhUploadRoot,#btnGhUpload').forEach(function(x){x.classList.add('hidden')});
     $$('.view').forEach(function(x){x.classList.add('hidden')});
     $('#view-design').classList.remove('hidden');
     $('#view-design').querySelector('.card').classList.add('hidden');
@@ -3702,7 +3646,7 @@ function boot(){
   renderGreeting();
   $('#fTitle').value='';
   $('#fItems').value=SAMPLE_VOCAB;
-  markTpl('quiz');updateInputTip();updateCount();loadSharedArchive();renderHelp();renderLibrary();
+  markTpl('quiz');updateInputTip();updateCount();loadSharedArchive();renderHowto();renderLibrary();
   renderHome();loadGitHubLibrary();
 
   $('#fBook').addEventListener('change',function(){syncVol();syncUnit();syncLessonPretty();scheduleRegen();syncWorksheetMeta()});
