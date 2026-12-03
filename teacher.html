@@ -44,6 +44,7 @@ header{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;dis
 .hbtn-ext:hover{background:var(--green);color:#fff;border-color:var(--green)}
 .hbtn{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .hbtn:hover{border-color:var(--blue);color:var(--blue)}
+.hbtn.on{border-color:var(--green);color:var(--green);background:var(--green-l);font-weight:600}
 /* 返回学校主页：独立按钮，放在 tabs 内「备课台主页」左边；分享链接只读模式下隐藏 */
 .hbtn-site{padding:7px 13px;border:1px solid var(--green);background:var(--green-l);border-radius:7px;font-size:12px;color:var(--green);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-weight:600;margin-right:4px}
 .hbtn-site:hover{background:var(--green);color:#fff}
@@ -627,6 +628,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
       <button class="tab" data-view="help">使用说明 <span class="small-en">Help</span></button>
     </div>
     <a class="hbtn-ext" href="https://www.ilovepdf.com/zh-cn" target="_blank" rel="noopener noreferrer" title="PDF 合并 / 拆分 / 压缩 / 转 Word 等在线工具（外部网站，新窗口打开）">PDF实用转换工具I&#10084;PDF</a>
+    <button class="hbtn" id="btnLzDir" title="选一次项目文件夹，本页所有导出直接存进去；不影响其他网站，也不改 Chrome 下载设置">&#128193; 导出到项目文件夹</button>
     <button class="hbtn" id="btnSettings">&#9881; 设置</button>
   </header>
 
@@ -1948,10 +1950,67 @@ function showModal(title,text,html){
   $('#modalCopy').classList.remove('hidden');
   $('#modalCopy').onclick=function(){copyText(text)};
 }
+/* ===== v31 · 导出直存项目文件夹（File System Access API，仅本页生效，不改浏览器下载设置） ===== */
+var LZ_DIR_DB='lz_export_dir',LZ_DIR_STORE='dir',LZ_DIR_KEY='project',lzDirHandle=null;
+function lzDirOpenDB(){return new Promise(function(res,rej){
+  try{var r=indexedDB.open(LZ_DIR_DB,1);
+    r.onupgradeneeded=function(){try{r.result.createObjectStore(LZ_DIR_STORE)}catch(e){}};
+    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error||new Error('db'))};
+  }catch(e){rej(e)}
+})}
+function lzDirLoad(){
+  if(!window.indexedDB||!window.showDirectoryPicker)return Promise.resolve(null);
+  return lzDirOpenDB().then(function(db){return new Promise(function(res){
+    try{var q=db.transaction(LZ_DIR_STORE,'readonly').objectStore(LZ_DIR_STORE).get(LZ_DIR_KEY);
+      q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}
+    }catch(e){res(null)}
+  })}).catch(function(){return null});
+}
+function lzDirSave(h){return lzDirOpenDB().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction(LZ_DIR_STORE,'readwrite');tx.objectStore(LZ_DIR_STORE).put(h,LZ_DIR_KEY);
+  tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error||new Error('save'))};
+})})}
+function lzDirUI(){
+  var b=$('#btnLzDir');if(!b)return;
+  if(lzDirHandle){b.classList.add('on');b.innerHTML='&#128193; 已连接：'+esc(lzDirHandle.name)+'（点击更换）'}
+  else{b.classList.remove('on');b.innerHTML='&#128193; 导出到项目文件夹'}
+}
+function lzDirPick(){
+  if(!window.showDirectoryPicker){toast('这个浏览器不支持直存文件夹，请用电脑版 Chrome 打开本页');return}
+  window.showDirectoryPicker({mode:'readwrite'}).then(function(h){
+    return h.requestPermission({mode:'readwrite'}).then(function(p){
+      if(p!=='granted')throw new Error('未获得写入权限');
+      lzDirHandle=h;return lzDirSave(h);
+    });
+  }).then(function(){lzDirUI();toast('已连接：'+lzDirHandle.name+'，本页导出会直接存进去')})
+    .catch(function(e){if(e&&e.name==='AbortError')return;toast('连接失败：'+(e&&e.message||e))});
+}
+function lzNativeDownload(name,blob){
+  var a=document.createElement('a'),u=URL.createObjectURL(blob);
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove()},600);
+}
+/* 统一保存：优先写已连接的项目文件夹，任何环节失败都退回浏览器默认下载 */
+function lzSaveBlob(name,blob){
+  if(!lzDirHandle){lzNativeDownload(name,blob);return Promise.resolve(false)}
+  return lzDirHandle.queryPermission({mode:'readwrite'}).then(function(p){
+    if(p==='granted')return 'granted';
+    return lzDirHandle.requestPermission({mode:'readwrite'});
+  }).then(function(p){
+    if(p!=='granted')throw new Error('permission');
+    return lzDirHandle.getFileHandle(name,{create:true});
+  }).then(function(fh){return fh.createWritable()})
+    .then(function(w){return w.write(blob).then(function(){return w.close()})})
+    .then(function(){toast('已存到项目文件夹：'+name);return true})
+    .catch(function(){
+      lzNativeDownload(name,blob);
+      toast('已存到默认下载目录（文件夹授权失效，请点顶部「导出到项目文件夹」重连）');
+      return false;
+    });
+}
 function download(name,text,mime){
-  var blob=new Blob([text],{type:(mime||'application/json')+';charset=utf-8'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  var blob=new Blob([text],{type:(mime||'application/json')+';charset=utf-8'});
+  lzSaveBlob(name,blob);
 }
 
 /* ================= 通用小工具（全校共享文件卡用） ================= */
@@ -3103,11 +3162,7 @@ function ghDownload(f){
      避免 PDF / 图片被浏览器内嵌查看器打开而不下载。失败时退回直接打开原文件。 */
   if(typeof fetch!=='function'||typeof URL.createObjectURL!=='function'){window.open(f.raw,'_blank','noopener');return}
   fetch(f.raw).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()})
-    .then(function(b){
-      var u=URL.createObjectURL(b),a=document.createElement('a');
-      a.href=u;a.download=f.name||'download';document.body.appendChild(a);a.click();
-      setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000);
-    })
+    .then(function(b){lzSaveBlob(f.name||'download',b)})
     .catch(function(){window.open(f.raw,'_blank','noopener')});
 }
 function actGhFile(id,a){
@@ -3616,7 +3671,7 @@ function openShared(payload){
     if(!g||!g.items||!g.items.length)throw new Error('empty');
     g.id='shared';
     $('#gate').classList.add('hidden');$('#app').classList.remove('hidden');
-    $$('header .tabs,#btnSettings,header .hbtn-site').forEach(function(x){x.classList.add('hidden')});
+    $$('header .tabs,#btnSettings,header .hbtn-site,#btnLzDir').forEach(function(x){x.classList.add('hidden')});
     $$('.view').forEach(function(x){x.classList.add('hidden')});
     $('#view-design').classList.remove('hidden');
     $('#view-design').querySelector('.card').classList.add('hidden');
@@ -3633,6 +3688,9 @@ function openShared(payload){
 
 /* ================= 启动 ================= */
 function boot(){
+  /* 导出文件夹：恢复上次连接的项目文件夹 */
+  lzDirLoad().then(function(h){if(h){lzDirHandle=h;lzDirUI()}});
+  var lzBtn=$('#btnLzDir');if(lzBtn)lzBtn.addEventListener('click',lzDirPick);
   /* 云端词库恢复：本机为空时（清缓存/换电脑）自动查 GitHub 上的『词库备份.json』 */
   setTimeout(wbCloudAutoRestore,900);
   buildTplGroups();
