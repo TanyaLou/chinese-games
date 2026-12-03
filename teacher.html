@@ -767,7 +767,16 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
               <input type="file" id="wbUpload" accept=".txt,.csv,.json" class="hidden">
             </div>
             <div class="wb-meta" id="wbMeta">一词一行：<b>词句 | 拼音 | 英文 | 分类 | 部件</b>（也可用空格、丨或 - 分隔，兼容 Quizlet / Wordwall / Blooket）；输入词句后<b>拼音和英文会自动生成</b>（生词联网补英文，结果会缓存，下次离线也能用）。右侧 <b>🔊</b>=系统朗读、<b>🎤</b>=自己的录音，两种声音都能带进游戏。<b>分类</b>=语义类别，<b>部件</b>=汉字拆分；都可留空。改完自动保存。</div>
-            <!-- ===== ☁ 上传到 GitHub 专区（会传到云端的内容都放这里） ===== -->
+            <div id="wbBulkBox" style="margin:10px 0">
+              <textarea class="wb-bulk" id="wbBulkText" placeholder="每行一条词句，分隔符任选：空格 / | / 丨 / - / Tab / 逗号&#10;例：你好 nǐ hǎo hello 问候&#10;例：谢谢 | xièxie | thank you | 问候&#10;只填词句也会自动生成拼音与英文；右下角可拖动调整输入框大小"></textarea>
+              <div style="margin-top:8px"><button class="wb-btn primary" id="wbBulkGo">导入到下方列表</button> <button class="wb-btn" id="wbBulkCancel">收起</button></div>
+            </div>
+            <div class="wb-rows" id="wbRows"></div>
+            <div class="wb-actions">
+              <button class="wb-btn" id="wbSave">保存词库</button>
+              <span class="wb-hint" id="wbStatus"></span>
+            </div>
+            <!-- ===== ☁ 上传到 GitHub 专区（放在页面最下面，不挡日常操作） ===== -->
             <div class="wb-ghzone">
               <div class="wb-ghzone-hd"><span class="dot"></span>☁ 需要上传到 GitHub 的内容 <span class="small-en">Saved via GitHub · 双击一键上传.bat 即可，清缓存/换电脑都不怕</span></div>
               <div class="wb-ghcard">
@@ -788,15 +797,6 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
                   <button class="wb-btn primary" id="wbZoneVoice" title="导出语音清单并查看音频上传说明">&#9835; 导出语音清单 + 音频</button>
                 </div>
               </div>
-            </div>
-            <div id="wbBulkBox" style="margin:10px 0">
-              <textarea class="wb-bulk" id="wbBulkText" placeholder="每行一条词句，分隔符任选：空格 / | / 丨 / - / Tab / 逗号&#10;例：你好 nǐ hǎo hello 问候&#10;例：谢谢 | xièxie | thank you | 问候&#10;只填词句也会自动生成拼音与英文；右下角可拖动调整输入框大小"></textarea>
-              <div style="margin-top:8px"><button class="wb-btn primary" id="wbBulkGo">导入到下方列表</button> <button class="wb-btn" id="wbBulkCancel">收起</button></div>
-            </div>
-            <div class="wb-rows" id="wbRows"></div>
-            <div class="wb-actions">
-              <button class="wb-btn" id="wbSave">保存词库</button>
-              <span class="wb-hint" id="wbStatus"></span>
             </div>
           </div>
         </div>
