@@ -1,5 +1,10 @@
 @echo off
 cd /d "%~dp0"
+
+set "GITROOT=C:\Users\17718\.workbuddy\binaries\PortableGit\versions\1.3.0"
+if not exist "%GITROOT%\cmd\git.exe" set "GITROOT=D:\Program Files\WorkBuddy\resources\vendor\PortableGit"
+set "PATH=%GITROOT%\cmd;%GITROOT%\mingw64\bin;%PATH%"
+
 echo.
 echo ==========================================
 echo   LiZhong Teacher Kit - One-Click Upload
