@@ -3203,7 +3203,8 @@ function readPicker(p){
 /* 游戏包：只打包本机设计的游戏/试卷，供同事导入；全校共享文件走 GitHub，不进游戏包 */
 function exportSharePack(){
   var out={kind:'lizhong-kit',version:5,date:today(),games:games.slice()};
-  download('lizhong-games-pack-'+today()+'.json',JSON.stringify(out));
+  /* 固定文件名：直存项目文件夹时自动替换旧包，不再每天多一个文件；日期仍记录在包内 */
+  download('lizhong-games-pack.json',JSON.stringify(out));
   toast('已导出 '+out.games.length+' 个游戏 / Exported');
 }
 function importSharePack(text){
