@@ -390,6 +390,18 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .wb-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;position:sticky;top:var(--hdrH,60px);z-index:40;background:#fff;padding:8px 10px;margin-top:-8px;border-radius:10px;box-shadow:0 5px 14px rgba(91,61,138,.16);border:1px solid #e8e0f2}
 .wb-toolbar .in{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .wb-meta{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.7}
+.wb-ghzone{border:1px solid #d9c7ee;border-radius:12px;background:linear-gradient(180deg,#faf6ff,#fff);padding:12px;margin:12px 0}
+.wb-ghzone-hd{font-size:13px;font-weight:700;color:#5b3d8a;margin-bottom:10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wb-ghzone-hd .dot{width:8px;height:8px;border-radius:50%;background:#7b52ab;display:inline-block}
+.wb-ghzone-hd .small-en{font-size:11px;font-weight:400;color:var(--muted)}
+.wb-ghcard{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #e8e0f2;border-radius:10px;background:#fff;padding:11px 12px;margin-top:8px}
+.wb-ghcard-info{flex:1;min-width:260px}
+.wb-ghcard-info b{font-size:13px;color:#4a3468}
+.wb-ghcard-info p{font-size:11.5px;color:var(--muted);line-height:1.75;margin:5px 0 0}
+.wb-ghcard-info code{background:#f3edfa;border-radius:4px;padding:0 4px;color:#5b3d8a}
+.wb-ghcard-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wb-btn.gh-open{background:#eef4ff;border-color:#b9cdf0;color:#2456a3;text-decoration:none}
+.wb-btn.gh-open:hover{background:#ddeaff;border-color:#7ba3e0;color:#174a8a}
 .wb-rows{display:flex;flex-direction:column;gap:6px;margin:10px 0}
 .wb-row{display:grid;grid-template-columns:34px 1.1fr 1fr 1fr .8fr 30px;gap:6px;align-items:center;padding:5px 4px;border-bottom:1px solid #eef2f6}
 .wb-row.wb-head{font-size:11px;color:var(--muted);border-bottom:1px solid var(--line);font-weight:600}
@@ -749,12 +761,34 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
               <button class="wb-btn" id="wbBulk">批量粘贴导入</button>
               <button class="wb-btn" id="wbAutoFill" title="只填空的项，不覆盖你已写的内容；未收录的词会联网补英文">&#9889; 补全拼音&amp;英文</button>
               <button class="wb-btn" id="wbExport" title="自选字段导出，可直接粘贴到 Quizlet / Wordwall / Blooket">&#8595; 导出词库</button>
-              <button class="wb-btn" id="wbExportJobs" title="导出词句清单，交给「一键生成语音」工具">&#9835; 导出语音清单</button>
-              <button class="wb-btn" id="wbAudioShare" title="把 audio/ 和 voices.js 上传到 GitHub，让全校老师听到真实声音">&#9729; 上传音频到全校</button>
               <button class="wb-btn" id="wbUploadBtn">&#8593; 上传词库文档</button>
               <input type="file" id="wbUpload" accept=".txt,.csv,.json" class="hidden">
             </div>
             <div class="wb-meta" id="wbMeta">一词一行：<b>词句 | 拼音 | 英文 | 分类 | 部件</b>（也可用空格、丨或 - 分隔，兼容 Quizlet / Wordwall / Blooket）；输入词句后<b>拼音和英文会自动生成</b>（生词联网补英文，结果会缓存，下次离线也能用）。右侧 <b>🔊</b>=系统朗读、<b>🎤</b>=自己的录音，两种声音都能带进游戏。<b>分类</b>=语义类别，<b>部件</b>=汉字拆分；都可留空。改完自动保存。</div>
+            <!-- ===== ☁ 上传到 GitHub 专区（会传到云端的内容都放这里） ===== -->
+            <div class="wb-ghzone">
+              <div class="wb-ghzone-hd"><span class="dot"></span>☁ 需要上传到 GitHub 的内容 <span class="small-en">Save to GitHub · 清缓存/换电脑都不怕</span></div>
+              <div class="wb-ghcard">
+                <div class="wb-ghcard-info">
+                  <b>① 词库整库备份 / Word bank backup</b>
+                  <p>点「备份整库 JSON」下载 <code>词库备份.json</code>（含所有文件夹和词条）→ 打开 GitHub 上传页 → 把文件拖进<b>仓库根目录</b>（和 teacher.html 同一层）→ 提交。以后清缓存或换电脑，页面会自动提示一键恢复。</p>
+                </div>
+                <div class="wb-ghcard-btns">
+                  <button class="wb-btn primary" id="wbZoneBackup" title="把整个词库下载成一个 JSON 文件">&#8595; 备份整库 JSON</button>
+                  <a class="wb-btn gh-open" id="wbZoneBackupGh" href="#" target="_blank" rel="noopener">&#11093; 打开 GitHub 上传页</a>
+                </div>
+              </div>
+              <div class="wb-ghcard">
+                <div class="wb-ghcard-info">
+                  <b>② 语音清单 + 真实音频 / Voice &amp; audio</b>
+                  <p>点「导出语音清单 + 音频」→ 里面可导出词句清单、复制要传的文件名；再用「一键生成语音」工具生成 mp3，把 <code>audio/</code> 文件夹和 <code>voices.js</code> 一起传到<b>仓库根目录</b>，全校就能听到真实声音。</p>
+                </div>
+                <div class="wb-ghcard-btns">
+                  <button class="wb-btn primary" id="wbZoneVoice" title="导出语音清单并查看音频上传说明">&#9835; 导出语音清单 + 音频</button>
+                  <a class="wb-btn gh-open" id="wbZoneVoiceGh" href="#" target="_blank" rel="noopener">&#11093; 打开 GitHub 上传页</a>
+                </div>
+              </div>
+            </div>
             <div id="wbBulkBox" style="margin:10px 0">
               <textarea class="wb-bulk" id="wbBulkText" placeholder="每行一条词句，分隔符任选：空格 / | / 丨 / - / Tab / 逗号&#10;例：你好 nǐ hǎo hello 问候&#10;例：谢谢 | xièxie | thank you | 问候&#10;只填词句也会自动生成拼音与英文；右下角可拖动调整输入框大小"></textarea>
               <div style="margin-top:8px"><button class="wb-btn primary" id="wbBulkGo">导入到下方列表</button> <button class="wb-btn" id="wbBulkCancel">收起</button></div>
@@ -796,13 +830,14 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 
     <!-- 音频上传指引浮层 -->
     <div id="wbAudioShareBox" class="wb-overlay hidden"><div class="wb-import-box">
-      <h3>&#9729; 把真实音频共享给全校 / Share audio</h3>
+      <h3>&#9835; 语音清单 + 真实音频 / Voice &amp; audio</h3>
       <p class="wb-media-note" style="font-size:13px;line-height:1.9">
         真实声音要发给别的老师，需要把 <b>audio 文件夹</b> 和 <b>voices.js</b> 上传到 GitHub 仓库（和 teacher.html 同一层）。<br>
         网页本身没法直接传文件到服务器 —— 点下面按钮会打开 GitHub 上传页，把文件<b>拖进去</b>再提交即可。
       </p>
       <div class="wb-imp-preview" id="wbAudioShareInfo">正在读取本机音频状态…</div>
       <div class="btns" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
+        <button class="wb-btn primary" id="wbAudioJobs">&#9835; 导出语音清单</button>
         <button class="wb-btn" id="wbAudioPath">&#128193; 音频文件夹在哪</button>
         <button class="wb-btn" id="wbAudioCopyNames">&#128203; 复制要传的文件名</button>
         <a class="wb-btn primary" id="wbAudioGhLink" href="#" target="_blank" rel="noopener">&#11093; 打开 GitHub 上传页</a>
@@ -834,7 +869,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
     <!-- 导出词库浮层 -->
     <div id="wbExportBox" class="wb-overlay hidden"><div class="wb-import-box">
       <h3>&#8595; 导出词库 / Export word bank</h3>
-      <p class="wb-media-note">导出按 <b>Quizlet 标准</b>设计：Tab 两列、无表头、无 BOM，<b>Quizlet / Blooket / Wordwall 三平台兼容</b>。点「复制」会同时写入文本和表格两种格式：粘到 <b>Wordwall 双列表格的第一个格子 Ctrl+V</b> 会整表填入；粘到 Quizlet / Blooket 用「导入」即可。也能下载成表格或完整备份。</p>
+      <p class="wb-media-note">导出按 <b>Quizlet 标准</b>设计：Tab 两列、无表头、无 BOM，<b>Quizlet / Blooket / Wordwall 三平台兼容</b>。点「复制」会同时写入文本和表格两种格式：粘到 <b>Wordwall 双列表格的第一个格子 Ctrl+V</b> 会整表填入；粘到 Quizlet / Blooket 用「导入」即可。也能下载成表格或备份。<b>【防丢失】点「备份整库 JSON」会把全部文件夹和词条存成一个文件，请把它上传到 GitHub 仓库根目录保存；万一清了浏览器数据，用「从备份恢复」或页面自动提示即可找回。</b></p>
       <label class="f" style="display:block;margin:10px 0"><span>用途 / Target（选 Blooket 会自动设成它要的格式）</span>
         <select class="in" id="wbExPreset" style="width:100%;margin-top:5px">
           <option value="custom">自定义 · 自己选字段和分隔符</option>
@@ -866,7 +901,9 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <button class="btn primary green" id="wbExCopy">&#128203; 复制文本</button>
         <button class="btn" id="wbExTxt">&#8595; TXT</button>
         <button class="btn" id="wbExCsv">&#8595; CSV 表格</button>
-        <button class="btn" id="wbExJson" title="完整备份，含录音与声音设置">&#8595; 完整备份 JSON</button>
+        <button class="btn" id="wbExJson" title="整库备份：所有文件夹+词条+录音，可上传到 GitHub 永久保存">&#8595; 备份整库 JSON</button>
+        <button class="btn green" id="wbExRestore" title="从之前导出的『词库备份.json』恢复整个词库">&#8593; 从备份恢复</button>
+        <input type="file" id="wbRestoreFile" accept=".json,application/json" class="hidden">
         <button class="btn" id="wbExClose">关闭</button>
       </div>
     </div></div>
@@ -2269,13 +2306,77 @@ function wbExportCopy(){
   }catch(e){fallback()}
 }
 
+/* ---- 启动时自动查云端词库备份：仅在本机为空时提示，绝不覆盖已有数据 ---- */
+function wbCloudAutoRestore(){
+  try{
+    var local=null;
+    try{local=JSON.parse(localStorage.getItem(WB_KEY)||'null')}catch(e){}
+    /* 本机已有任何文件夹 → 不打扰、不覆盖 */
+    if(local&&Array.isArray(local.folders)&&local.folders.length)return;
+    var url=ghRaw('词库备份.json');
+    fetch(url,{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('no backup');
+      return r.json();
+    }).then(function(o){
+      if(!o||!Array.isArray(o.folders)||!o.banks||!o.folders.length)return;
+      var cnt=0,k;for(k in o.banks)cnt+=(o.banks[k]||[]).length;
+      if(!cnt)return;
+      if(confirm('发现云端词库备份：'+o.folders.length+' 个文件夹、'+cnt+' 个词条。\n本机词库是空的（可能清过缓存或换了电脑）。\n是否恢复到本机？')){
+        wbApplyFullBackup(o,true);
+      }
+    }).catch(function(){/* 云端没有备份或网络不通：静默，不影响正常使用 */});
+  }catch(e){}
+}
+/* ---- 从完整备份恢复整个词库（所有文件夹 + 词条 + 录音） ---- */
+function wbApplyFullBackup(o,quiet){
+  if(!o||!Array.isArray(o.folders)||!o.banks||typeof o.banks!=='object'){toast('文件格式不对：不是整库备份 / Invalid backup');return false}
+  var mode=quiet?'replace':null;
+  if(!mode){
+    var how=confirm('读到整库备份：'+o.folders.length+' 个文件夹。\n点「确定」= 覆盖当前词库（推荐恢复旧数据用）\n点「取消」= 取消恢复');
+    if(!how)return false;
+    mode='replace';
+  }
+  if(mode==='replace'){
+    WB={folders:o.folders,banks:o.banks,open:o.open||{}};
+  }
+  try{localStorage.setItem(WB_KEY,JSON.stringify(WB))}catch(e){toast('存储空间不足，恢复失败');return false}
+  WB_CUR='';WB_ITEMS=[];
+  renderWbTree();renderWbRows();
+  toast('已恢复 '+o.folders.length+' 个文件夹 / Restored');
+  return true;
+}
+function wbRestorePick(){
+  var f=$('#wbRestoreFile');if(f)f.click();
+}
+function wbRestoreFileChange(e){
+  var file=e.target.files&&e.target.files[0];if(!file)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var txt=String(rd.result||'').replace(/^\ufeff/,'');
+    var o;
+    try{o=JSON.parse(txt)}catch(err){toast('不是有效的 JSON 备份文件');return}
+    /* 兼容两种格式：整库备份(full) 与 旧版单词库(items) */
+    if(o&&Array.isArray(o.folders)&&o.banks){wbApplyFullBackup(o,false)}
+    else if(o&&Array.isArray(o.items)){
+      if(!WB_CUR){toast('旧格式备份只能导入到某个文件夹：请先打开一个文件夹，再用「上传词库文档」导入');return}
+      var merge=confirm('旧格式备份含 '+o.items.length+' 个词条。\n确定=追加，取消=覆盖');
+      WB_ITEMS=merge?WB_ITEMS.concat(o.items):o.items;
+      wbAutoFill(true);renderWbRows();toast('已导入 '+o.items.length+' 词');
+    }else{toast('文件里没有可恢复的词库数据 / No data found')}
+  };
+  rd.readAsText(file,'UTF-8');
+  e.target.value='';
+}
 function wbExportFile(kind){
-  if(!WB_CUR||!WB_ITEMS.length){toast('当前词库没有词条 / No words yet');return}
+  /* 整库备份不依赖当前打开的文件夹（词库空时也能备份/云端同步） */
+  if(kind!=='json'&&(!WB_CUR||!WB_ITEMS.length)){toast('当前词库没有词条 / No words yet');return}
   var nm=(wbFolder(WB_CUR)||{}).name||'词库';
   var safe=String(nm).replace(/[\\/:*?"<>|]/g,'-');
   if(kind==='json'){
-    download(safe+'-词库.json',JSON.stringify({kind:'lizhong-wordbank',version:1,name:nm,items:WB_ITEMS}),'application/json');
-    toast('已下载完整备份 / Downloaded');
+    /* 整库备份：所有文件夹 + 所有词条 + 录音，文件名固定，便于云端统一识别与恢复 */
+    var payload={kind:'lizhong-wordbank-full',version:2,exportedAt:new Date().toISOString(),name:'利中词库整库备份',folders:WB.folders,banks:WB.banks,open:WB.open||{}};
+    download('词库备份.json',JSON.stringify(payload),'application/json');
+    toast('已下载整库备份（含全部文件夹）/ Full backup downloaded');
   }else if(kind==='csv'){
     var rows=wbExportRows().map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')});
     download(safe+'-词表.csv','\ufeff'+rows.join('\n')+'\n','text/csv;charset=utf-8');
@@ -2788,7 +2889,13 @@ function initWordBank(){
     WB_ITEMS=WB_ITEMS.concat(its);wbAutoFill(true);renderWbRows();$('#wbBulkText').value='';
     toast('已导入 '+its.length+' 词，拼音与英文已自动生成 / Imported');
   });
-  $('#wbExportJobs').addEventListener('click',wbExportJobs);
+  /* ☁ GitHub 上传专区：新按钮绑定（放在 boot，避免依赖词句库页是否打开过） */
+  $('#wbZoneBackup').addEventListener('click',function(){wbExportFile('json')});
+  $('#wbZoneVoice').addEventListener('click',wbAudioShareOpen);
+  $('#wbAudioJobs').addEventListener('click',wbExportJobs);
+  var ghRoot='https://github.com/'+GH_REPO+'/upload/'+GH_BRANCH+'/';
+  $('#wbZoneBackupGh').href=ghRoot;
+  $('#wbZoneVoiceGh').href=ghRoot;
   /* 导出词库（绑定放在 boot，避免依赖词句库页是否打开过） */
   $('#wbExport').addEventListener('click',wbExportOpen);
   $('#wbExClose').addEventListener('click',function(){$('#wbExportBox').classList.add('hidden')});
@@ -2801,8 +2908,9 @@ function initWordBank(){
   $('#wbExTxt').addEventListener('click',function(){wbExportFile('txt')});
   $('#wbExCsv').addEventListener('click',function(){wbExportFile('csv')});
   $('#wbExJson').addEventListener('click',function(){wbExportFile('json')});
+  $('#wbExRestore').addEventListener('click',wbRestorePick);
+  $('#wbRestoreFile').addEventListener('change',wbRestoreFileChange);
 
-  $('#wbAudioShare').addEventListener('click',wbAudioShareOpen);
   $('#wbAudioShareClose').addEventListener('click',function(){$('#wbAudioShareBox').classList.add('hidden')});
   $('#wbAudioShareBox').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden')});
   $('#wbAudioPath').addEventListener('click',function(){var p=location.href.split('/').slice(0,-1).join('/');showModal('音频文件夹位置 / Audio folder','音频在 teacher.html 旁边的 audio 文件夹里。\n'+p+'/audio/\n\n找不到就说明还没生成 —— 先跑「一键生成语音」。')});
@@ -2843,7 +2951,7 @@ function initWordBank(){
   });
   $('#wbMediaRec').addEventListener('click',wbToggleRec);
   $('#wbMediaPlay').addEventListener('click',wbPlayRec);
-  $('#wbMediaAudClear').addEventListener('click',function(){var it=WB_ITEMS[WB_MEDIA_IDX];if(it){it.audio='';it.useAuto=false;wbMediaSave();wbMediaPreview();toast('录音已清除 / Cleared')}});
+  var _audClear=$('#wbMediaAudClear');if(_audClear)_audClear.addEventListener('click',function(){var it=WB_ITEMS[WB_MEDIA_IDX];if(it){it.audio='';it.useAuto=false;wbMediaSave();wbMediaPreview();toast('录音已清除 / Cleared')}});
 }
 function goView(v,fromHash){
   var el=$('#view-'+v);if(!el)v='home';
@@ -3525,6 +3633,8 @@ function openShared(payload){
 
 /* ================= 启动 ================= */
 function boot(){
+  /* 云端词库恢复：本机为空时（清缓存/换电脑）自动查 GitHub 上的『词库备份.json』 */
+  setTimeout(wbCloudAutoRestore,900);
   buildTplGroups();
   setSelectOptions($('#fBook'),BOOKS.map(function(b){return b.name}));
   syncVol();syncUnit();syncLessonPretty();

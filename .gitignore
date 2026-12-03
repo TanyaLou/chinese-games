@@ -1,0 +1,7 @@
+.workbuddy/
+_本地待确认/
+audio-test/
+voice-test.html
+一键生成语音.bat
+生成语音.py
+*.ps1
