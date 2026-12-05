@@ -5,3 +5,5 @@ voice-test.html
 一键生成语音.bat
 生成语音.py
 *.ps1
+__pycache__/
+*.pyc
