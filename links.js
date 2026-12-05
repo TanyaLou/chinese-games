@@ -12,7 +12,7 @@
    · 以 // 开头的行是说明文字，会被忽略。
 
    本网站目前的教材：
-       · 中文（小学·暨南大学版）（127 条链接）
+       · 中文（小学·暨南大学版）（133 条链接）
        · YCT标准教程（139 条链接）
        · 幼儿汉语（26 条链接）
        · 汉语拼音（0 条链接）
@@ -24,7 +24,7 @@
 const LINK_DATA = `
 
 // ---------------------------------------------------------
-// 中文（小学·暨南大学版）（127 条）
+// 中文（小学·暨南大学版）（133 条）
 // ---------------------------------------------------------
 中文（小学·暨南大学版）|第一册|第一单元|第一课|@主题|识字（一）
 中文（小学·暨南大学版）|第一册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1185045722/%E4%B8%801%E8%AF%86%E5%AD%97%E4%B8%80%E8%8B%B1%E8%AF%AD%E8%A7%A3%E9%87%8A-flash-cards/?i=3vrcho&x=1jqt
@@ -74,6 +74,7 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第一册|第三单元|第八课|字词学习|Quizlet|https://quizlet.com/ie/1240701663/%E4%B8%808%E6%88%91%E7%9A%84%E5%AE%B6-flash-cards/?i=3vrcho&x=1qqt
 中文（小学·暨南大学版）|第一册|第三单元|第八课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mx20cq89
 中文（小学·暨南大学版）|第一册|第三单元|第八课|字词理解|Wordwall|https://wordwall.net/resource/125049599?wwmethod=link&wwref=9p69boa3npo9oxb6vlun
+中文（小学·暨南大学版）|第一册|第三单元|第八课|听力练习|Wordwall|https://wordwall.net/resource/125105885?wwmethod=link&wwref=re5wdr38n43c1lqugli1
 中文（小学·暨南大学版）|第一册|第三单元|第八课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b0c4ff089e25bbe57406809
 中文（小学·暨南大学版）|第二册|第一单元|第一课|@主题|在中文学校
 中文（小学·暨南大学版）|第二册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1203330992/%E4%BA%8C1%E5%9C%A8%E4%B8%AD%E6%96%87%E5%AD%A6%E6%A0%A1-flash-cards/?i=3vrcho&x=1qqt
@@ -173,6 +174,12 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第五册|第一单元|第二课|听力练习|Wordwall|https://wordwall.net/resource/120810301
 中文（小学·暨南大学版）|第五册|第一单元|第二课|句子顺序|Wordwall|https://wordwall.net/resource/120810482
 中文（小学·暨南大学版）|第五册|第一单元|第二课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b071880345c42c746856640
+中文（小学·暨南大学版）|第五册|第一单元|第三课|@主题|快乐的“中华文化大乐园”
+中文（小学·暨南大学版）|第五册|第一单元|第三课|字词学习|Quizlet|https://quizlet.com/ie/1239988975/%E4%BA%943%E5%BF%AB%E4%B9%90%E7%9A%84%E4%B8%AD%E5%8D%8E%E6%96%87%E5%8C%96%E5%A4%A7%E4%B9%90%E5%9B%AD-flash-cards/?i=3vrcho&x=1jqt
+中文（小学·暨南大学版）|第五册|第一单元|第三课|字词理解1|Wordwall|https://wordwall.net/resource/125116900?wwmethod=link&wwref=ojqbbfskcrsxne9ww7sf
+中文（小学·暨南大学版）|第五册|第一单元|第三课|字词理解2|Wordwall|https://wordwall.net/resource/125123430?wwmethod=link&wwref=j6dmqq4c2t0wquajnini
+中文（小学·暨南大学版）|第五册|第一单元|第三课|字词理解|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mx3euspe
+中文（小学·暨南大学版）|第五册|第一单元|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b0da69b6e38313a8cbf4dec
 
 // ---------------------------------------------------------
 // YCT标准教程（139 条）
