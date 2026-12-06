@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-LiZhong word bank auto-upload watcher.
+LiZhong auto-upload watcher.
 
-Watches 词库备份.json in this folder. When the teacher exports a fresh
-backup from the teacher page, this watcher commits and pushes it to
-GitHub automatically - no need to double-click 一键上传.bat.
+Watches two files in this folder:
+  1. 词库备份.json  - exported from the teacher page
+  2. links.js       - written by the weekly Google-Sheet sync task
+
+When either changes, this watcher commits and pushes it to GitHub
+automatically - no need to double-click 一键上传.bat.
 
 Runs hidden at Windows startup via pythonw.exe.
 All logs are English on purpose (avoids Windows console encoding issues).
@@ -34,7 +37,12 @@ STATE_DIR = os.path.join(ROOT, '.workbuddy')
 STATE_FILE = os.path.join(STATE_DIR, 'wordbank_sync_state.json')
 LOG_FILE = os.path.join(STATE_DIR, 'wordbank_autosync.log')
 LOCK_DIR = os.path.join(STATE_DIR, 'upload.lock')
-TARGET = os.path.join(ROOT, '词库备份.json')
+
+# name -> (kind, commit message)
+TARGETS = {
+    '词库备份.json': ('wordbank', 'Auto-sync word bank backup'),
+    'links.js':      ('text',    'Auto-sync links.js'),
+}
 
 CHECK_INTERVAL = 3      # seconds between polls
 STABLE_SECONDS = 2      # hash must stay this long before upload
@@ -98,34 +106,47 @@ def release_lock():
         pass
 
 
-def content_hash():
-    """Hash the meaningful part of the backup; ignore exportedAt timestamp."""
+def content_hash(name, kind):
+    """Hash meaningful content. Ignore exportedAt timestamp and line endings."""
+    path = os.path.join(ROOT, name)
     try:
-        with io.open(TARGET, 'r', encoding='utf-8') as f:
-            obj = json.load(f)
-        if not isinstance(obj, dict) or 'banks' not in obj:
-            return None, 'not a word bank backup'
-        core = {'folders': obj.get('folders'),
-                'banks': obj.get('banks'),
-                'open': obj.get('open')}
-        raw = json.dumps(core, sort_keys=True, ensure_ascii=False)
+        with io.open(path, 'r', encoding='utf-8') as f:
+            text = f.read()
+        if kind == 'wordbank':
+            obj = json.loads(text)
+            if not isinstance(obj, dict) or 'banks' not in obj:
+                return None, 'not a word bank backup'
+            core = {'folders': obj.get('folders'),
+                    'banks': obj.get('banks'),
+                    'open': obj.get('open')}
+            raw = json.dumps(core, sort_keys=True, ensure_ascii=False)
+        else:  # text file such as links.js - normalize line endings
+            raw = text.replace('\r\n', '\n').replace('\r', '\n')
         return hashlib.sha256(raw.encode('utf-8')).hexdigest(), None
     except Exception as e:
         return None, str(e)
 
 
 def load_state():
+    """State format: {files:{name:hash}, blocked:{name:hash}}.
+    Also understands the old single-hash format from v36."""
     try:
         with io.open(STATE_FILE, 'r', encoding='utf-8') as f:
-            return json.load(f)
+            st = json.load(f)
+        if 'files' not in st and 'hash' in st:  # migrate old format
+            st = {'files': {'词库备份.json': st['hash']},
+                  'blocked': ({'词库备份.json': st['blockedHash']}
+                              if st.get('blockedHash') else {})}
+        st.setdefault('files', {})
+        st.setdefault('blocked', {})
+        return st
     except Exception:
-        return {}
+        return {'files': {}, 'blocked': {}}
 
 
-def save_state(h, blocked=None):
-    obj = {'hash': h, 'lastCheck': datetime.now().isoformat()}
-    if blocked:
-        obj['blockedHash'] = blocked
+def save_state(files, blocked):
+    obj = {'files': files, 'blocked': blocked,
+           'lastCheck': datetime.now().isoformat()}
     try:
         with io.open(STATE_FILE, 'w', encoding='utf-8') as f:
             json.dump(obj, f, ensure_ascii=False)
@@ -133,27 +154,38 @@ def save_state(h, blocked=None):
         log('state write failed: ' + str(e))
 
 
-def do_upload(h):
-    """Commit + pull --rebase + push the word bank backup only."""
+def do_upload(changed):
+    """changed: dict of name -> hash. One commit + one push for all."""
     if not acquire_lock():
         log('upload lock busy (bat running?), will retry')
         return False, None
     try:
-        rc, out = run_git(['add', '词库备份.json'])
-        if rc:
-            log('git add failed: ' + out.strip()[:300])
-            return False, None
+        names = list(changed.keys())
+        for name in names:
+            rc, out = run_git(['add', name])
+            if rc:
+                log('git add failed for ' + name + ': ' + out.strip()[:300])
+                return False, None
 
-        # Nothing staged (bat may have just pushed it) -> skip commit.
-        rc, _ = run_git(['diff', '--cached', '--quiet', '--', '词库备份.json'])
-        if rc == 0:
+        # Nothing staged (bat may have just pushed) -> skip commit.
+        staged = False
+        for name in names:
+            rc, _ = run_git(['diff', '--cached', '--quiet', '--', name])
+            if rc != 0:
+                staged = True
+                break
+        if not staged:
             log('no staged change, nothing to push')
             return True, None
 
-        rc, out = run_git(['commit', '-m', 'Auto-sync word bank backup'])
-        if rc:
-            log('git commit failed: ' + out.strip()[:300])
-            return False, None
+        # One commit per kind, so a links.js change and a word-bank change
+        # both get a clear history entry.
+        for name in names:
+            msg = TARGETS[name][1]
+            rc, out = run_git(['commit', '-m', msg, '--', name])
+            if rc:
+                log('git commit failed for ' + name + ': ' + out.strip()[:300])
+                return False, None
 
         rc, out = run_git(['pull', '--rebase', 'origin', 'main'])
         if rc:
@@ -167,82 +199,76 @@ def do_upload(h):
             log('If credentials expired, double-click 一键上传.bat once to sign in.')
             return False, None
 
-        log('upload OK - word bank backup pushed to GitHub')
+        log('upload OK - pushed to GitHub: ' + ', '.join(names))
         return True, None
     finally:
         release_lock()
 
 
 def main():
-    log('=== watcher started ===')
+    log('=== watcher started (wordbank + links.js) ===')
     time.sleep(5)  # let Windows finish starting up
 
-    state = load_state()
-    base = state.get('hash')
-    blocked = state.get('blockedHash')
+    st = load_state()
+    bases = dict(st['files'])
+    blocked = dict(st['blocked'])
 
-    # First run on a fresh install: record baseline, do NOT push old file.
-    if not base:
-        h, err = content_hash()
-        if h:
-            save_state(h)
-            base = h
-            log('baseline recorded, no push on startup')
-        else:
-            log('cannot read backup at startup: ' + str(err))
+    # First run on a fresh install: record baseline, do NOT push old files.
+    for name, (kind, _) in TARGETS.items():
+        if name not in bases:
+            h, err = content_hash(name, kind)
+            if h:
+                bases[name] = h
+                log('baseline recorded for ' + name + ', no push on startup')
+            else:
+                log('cannot read ' + name + ' at startup: ' + str(err))
+    save_state(bases, blocked)
 
-    last_seen = None
-    stable_since = 0
+    last_seen = {}
+    stable_since = {}
     last_fail = 0
 
     while True:
         try:
-            h, err = content_hash()
-            if h is None:
-                last_seen = None
-                time.sleep(CHECK_INTERVAL)
-                continue
+            changed = {}
+            for name, (kind, _) in TARGETS.items():
+                h, err = content_hash(name, kind)
+                if h is None:
+                    continue
+                if h == blocked.get(name):
+                    continue  # needs manual fix, stop retrying
+                if h == bases.get(name):
+                    last_seen.pop(name, None)
+                    continue
+                if last_seen.get(name) != h:
+                    last_seen[name] = h
+                    stable_since[name] = time.time()
+                    continue
+                if time.time() - stable_since.get(name, 0) < STABLE_SECONDS:
+                    continue
+                changed[name] = h
 
-            if h == blocked:
-                time.sleep(CHECK_INTERVAL)  # needs manual fix, stop retrying
-                continue
-
-            if h == base:
-                last_seen = None
-                time.sleep(CHECK_INTERVAL)
-                continue
-
-            if h != last_seen:
-                last_seen = h
-                stable_since = time.time()
-                time.sleep(CHECK_INTERVAL)
-                continue
-
-            if time.time() - stable_since < STABLE_SECONDS:
-                time.sleep(CHECK_INTERVAL)
-                continue
-
-            if time.time() - last_fail < RETRY_SECONDS:
-                time.sleep(CHECK_INTERVAL)
-                continue
-
-            log('backup changed, uploading...')
-            ok, reason = do_upload(h)
-            if ok:
-                base = h
-                blocked = None
-                save_state(h)
-                last_seen = None
-                stable_since = 0
-                log('state updated')
-            else:
-                last_fail = time.time()
-                last_seen = None
-                stable_since = 0
-                if reason == 'blocked':
-                    blocked = h
-                    save_state(base, blocked=h)
-                    log('BLOCKED: resolve conflict manually. Do NOT delete files.')
+            if changed and time.time() - last_fail >= RETRY_SECONDS:
+                log('change detected: ' + ', '.join(changed.keys()))
+                ok, reason = do_upload(changed)
+                if ok:
+                    for name, h in changed.items():
+                        bases[name] = h
+                        blocked.pop(name, None)
+                        last_seen.pop(name, None)
+                        stable_since.pop(name, None)
+                    save_state(bases, blocked)
+                    log('state updated')
+                else:
+                    last_fail = time.time()
+                    for name in changed:
+                        last_seen.pop(name, None)
+                        stable_since.pop(name, None)
+                    if reason == 'blocked':
+                        for name, h in changed.items():
+                            blocked[name] = h
+                        save_state(bases, blocked)
+                        log('BLOCKED: resolve conflict manually. Do NOT delete files.')
         except Exception:
             log('unexpected error:\n' + traceback.format_exc()[:600])
         time.sleep(CHECK_INTERVAL)
