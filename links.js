@@ -13,7 +13,7 @@
 
    本网站目前的教材：
        · 中文（小学·暨南大学版）（133 条链接）
-       · YCT标准教程（139 条链接）
+       · YCT标准教程（143 条链接）
        · 幼儿汉语（26 条链接）
        · 汉语拼音（0 条链接）
 
@@ -182,7 +182,7 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第五册|第一单元|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b0da69b6e38313a8cbf4dec
 
 // ---------------------------------------------------------
-// YCT标准教程（139 条）
+// YCT标准教程（143 条）
 // ---------------------------------------------------------
 YCT标准教程|第一册|全册12课|第一课|字词学习|Quizlet|https://quizlet.com/ie/1112022676/%E4%B8%801%E4%BD%A0%E5%A5%BD%E6%8B%BC%E9%9F%B3-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第一册|全册12课|第一课|听力练习|Wordwall|https://wordwall.net/resource/86361339
@@ -225,17 +225,22 @@ YCT标准教程|第一册|全册12课|第六课|听力练习|Wordwall|https://wo
 YCT标准教程|第一册|全册12课|第六课|句子练习|Wordwall|https://wordwall.net/resource/124143623
 YCT标准教程|第一册|全册12课|第六课|打字练习|Blooket|https://play.blooket.com/play?hwId=6af438b3f9a348bbef1bc7ab
 YCT标准教程|第一册|全册12课|第七课|字词学习|Quizlet|https://quizlet.com/ie/1115899341/%E4%B8%807%E8%BF%99%E6%98%AF%E8%B0%81%E7%9A%84%E7%8B%97-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第一册|全册12课|第七课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxawgx57
 YCT标准教程|第一册|全册12课|第七课|字词理解|Wordwall|https://wordwall.net/resource/105314671
 YCT标准教程|第一册|全册12课|第七课|听力练习|Wordwall|https://wordwall.net/resource/105314371
 YCT标准教程|第一册|全册12课|第七课|句子顺序|Wordwall|https://wordwall.net/resource/105314885
 YCT标准教程|第一册|全册12课|第七课|打字练习|Blooket|https://play.blooket.com/play?hwId=6963c027247e814af68b386f
 YCT标准教程|第一册|全册12课|第八课|字词学习|Quizlet|https://quizlet.com/ie/1134995585/%E4%B8%808%E6%88%91%E5%8E%BB%E5%95%86%E5%BA%97-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第一册|全册12课|第八课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxawqnl0
 YCT标准教程|第一册|全册12课|第八课|字词理解|Wordwall|https://wordwall.net/resource/106179624
 YCT标准教程|第一册|全册12课|第八课|听力练习|Wordwall|https://wordwall.net/resource/106179977
 YCT标准教程|第一册|全册12课|第八课|句子练习1|Wordwall|https://wordwall.net/resource/106180623
 YCT标准教程|第一册|全册12课|第八课|句子练习2|Wordwall|https://wordwall.net/resource/106181018
 YCT标准教程|第一册|全册12课|第八课|打字练习|Blooket|https://play.blooket.com/play?hwId=69760d8a4b061a8036bfeaef
+YCT标准教程|第一册|全册12课|第十课|@主题|现在几点
+YCT标准教程|第一册|全册12课|第十课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxax74ue
 YCT标准教程|第一册|全册12课|第十一课|字词学习|Quizlet|https://quizlet.com/ie/1111949998/%E4%B8%8011%E4%BD%A0%E5%90%83%E4%BB%80%E4%B9%88-%E8%8B%B1%E6%96%87%E8%A7%A3%E9%87%8A-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第一册|全册12课|第十一课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxax28zt
 YCT标准教程|第一册|全册12课|第十一课|听力练习|Wordwall|https://wordwall.net/resource/102683598
 YCT标准教程|第一册|全册12课|第十一课|字词理解1|Wordwall|https://wordwall.net/resource/100024217
 YCT标准教程|第一册|全册12课|第十一课|字词理解2|Wordwall|https://wordwall.net/resource/100024688
