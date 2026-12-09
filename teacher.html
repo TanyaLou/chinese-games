@@ -767,7 +767,6 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
             <div class="wb-toolbar">
               <button class="wb-btn primary" id="wbAddRow">+ 加一行</button>
               <button class="wb-btn" id="wbBulk">批量粘贴导入</button>
-              <button class="wb-btn" id="wbSortNow" title="按词句开头的数字从小到大排列，如 8、9、10、11；没有数字的保持原位">&#8597; 按序号排序</button>
               <button class="wb-btn" id="wbAutoFill" title="只填空的项，不覆盖你已写的内容；未收录的词会联网补英文">&#9889; 补全拼音&amp;英文</button>
               <button class="wb-btn" id="wbExport" title="自选字段导出，可直接粘贴到 Quizlet / Wordwall / Blooket">&#8595; 导出词库</button>
               <button class="wb-btn" id="wbUploadBtn">&#8593; 上传词库文档</button>
@@ -2973,11 +2972,6 @@ function initWordBank(){
   });
   $('#wbBulkCancel').addEventListener('click',function(){
     $('#wbBulkBox').classList.add('hidden');$('#wbBulk').textContent='批量粘贴导入';
-  });
-  $('#wbSortNow').addEventListener('click',function(){
-    if(!WB_CUR){toast('先打开一个词库文件夹 / Open a folder first');return}
-    var changed=wbSortByNo(false);
-    toast(changed?'已按开头序号排好 / Sorted by number':'顺序已经是对的 / Already in order');
   });
   $('#wbBulkGo').addEventListener('click',function(){
     var its=wbParse($('#wbBulkText').value);
