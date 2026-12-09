@@ -891,15 +891,12 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <input type="file" id="wbRestoreFile" accept=".json,application/json" class="hidden">
       </div>
       <div class="wb-ex-row">
-        <label class="f"><span>导出格式 / Format（用途 + 分隔方式二合一，选平台会自动配好字段和分隔符）</span>
+        <label class="f"><span>导出格式 / Format（用途 + 分隔方式二合一，选好即自动配好字段和分隔符）</span>
           <select class="in" id="wbExPreset">
-            <option value="blooket">Blooket / Quizlet · 词句 + 英文（Tab 两列，平台通用）</option>
-            <option value="wordwall">Wordwall · 词句 + 英文（Tab 两列，双列表格）</option>
-            <option value="print">打印词表 · 词句 + 拼音 + 英文（空格分隔）</option>
-            <option value="custom-space">自定义 · 空格分隔（纯文本，直接粘贴）</option>
-            <option value="custom-tab">自定义 · Tab 分隔（Quizlet / Wordwall 推荐）</option>
-            <option value="custom-pipe">自定义 · 竖线 | 分隔（本系统格式）</option>
-            <option value="custom-comma">自定义 · 逗号 , 分隔（CSV / Blooket）</option>
+            <option value="tab">Tab 制表符 · 平台导入（Quizlet / Blooket / Wordwall，词句 + 英文两列）</option>
+            <option value="space">空格 · 打印词表（词句 + 拼音 + 英文，纯文本直接粘贴）</option>
+            <option value="pipe">竖线 | · 本系统格式（自选字段）</option>
+            <option value="comma">逗号 , · CSV 表格（自选字段，Blooket 可导入）</option>
           </select>
         </label>
       </div>
@@ -2296,21 +2293,17 @@ function wbExVoice(x){
   return '';
 }
 function wbExPreset(){
-  var e=$('#wbExPreset');return e?e.value:'blooket';
+  var e=$('#wbExPreset');return e?e.value:'tab';
 }
-/* 分隔方式并入格式选项：由 preset 派生，不再单独一个下拉框 */
+/* 四个格式选项直接以分隔符命名：tab / space / pipe / comma */
 function wbExSepKind(){
   var p=wbExPreset();
-  if(p==='blooket'||p==='wordwall'||p==='custom-tab')return 'tab';
-  if(p==='print'||p==='custom-space')return 'space';
-  if(p==='custom-pipe')return 'pipe';
-  if(p==='custom-comma')return 'comma';
-  return 'tab';
+  return (p==='space'||p==='pipe'||p==='comma')?p:'tab';
 }
 function wbExportRows(){
   var preset=wbExPreset();
-  /* Blooket / Quizlet / Wordwall 只认两列：Term(Tab)Definition；英文空就放回退词，绝不输出拼音列 */
-  if(preset==='blooket'||preset==='wordwall'){
+  /* Tab 平台格式只认两列：Term(Tab)Definition；英文空就放回退词，绝不输出拼音列 */
+  if(preset==='tab'){
     return WB_ITEMS.filter(function(x){return x.hanzi}).map(function(x){
       var def=String(x.en||'').trim();
       if(!def)def=String(x.hanzi||'').trim();  /* 没有英文时用词句本身，避免空定义导致导入失败 */
@@ -2336,14 +2329,16 @@ function wbExportText(){
 }
 function wbExportRefresh(){
   var preset=wbExPreset(),fields=$('#wbExFieldBox'),hint=$('#wbExHint');
-  var twoCol=(preset==='blooket'||preset==='wordwall');
+  var twoCol=(preset==='tab');
   if(fields)fields.style.display=twoCol?'none':'';
   if(hint){
     hint.innerHTML=twoCol
       ? '当前格式与 <b>Quizlet 导出完全一致</b>：<b>词句<TAB>英文</b>、一行一词、CRLF 换行、无表头、无 BOM。点「复制」会同时放入表格格式——到 <b>Wordwall 点双列表格第一个格子 Ctrl+V</b> 即可整表填入；到 Quizlet / Blooket 用「导入」粘贴即可。方向反了用网站的 Flip 翻转。'
-      : preset==='print'
-        ? '当前格式：<b>词句 拼音 英文</b>，空格分隔，适合打印或自己看。'
-        : '自定义字段，分隔符已按所选格式自动设好，可粘贴到支持该格式的系统。';
+      : preset==='space'
+        ? '当前格式：字段按下面勾选，<b>空格</b>分隔，适合打印词表或纯文本直接粘贴。'
+        : preset==='pipe'
+          ? '当前格式：字段按下面勾选，<b>竖线 |</b> 分隔，本系统通用格式。'
+          : '当前格式：字段按下面勾选，<b>逗号 ,</b> 分隔的 CSV，可导入 Excel / Blooket。';
   }
   var t=$('#wbExPreview');if(t)t.value=wbExportText();
 }
