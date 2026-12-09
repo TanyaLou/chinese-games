@@ -485,7 +485,10 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .wb-imp-fields>b{grid-column:1/-1;font-size:12.5px;margin-bottom:2px}
 .wb-imp-fields label{font-size:12.5px;display:flex;align-items:center;gap:6px}
 .wb-imp-preview{background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.7;min-height:80px;max-height:180px;overflow:auto;white-space:pre-wrap}
-@media(max-width:900px){.wb-row{grid-template-columns:24px 1fr 1fr 24px 24px 24px}.wb-row .wb-en,.wb-row .wb-group,.wb-row input[data-wbk="parts"]{display:none}.wb-imp-fields{grid-template-columns:1fr}}
+.wb-ex-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
+.wb-ex-row .f{display:block;margin:0}
+.wb-ex-row .in{width:100%;margin-top:5px}
+@media(max-width:900px){.wb-row{grid-template-columns:24px 1fr 1fr 24px 24px 24px}.wb-row .wb-en,.wb-row .wb-group,.wb-row input[data-wbk="parts"]{display:none}.wb-imp-fields{grid-template-columns:1fr}.wb-ex-row{grid-template-columns:1fr}}
 
 /* ---------- v4 · 折叠菜单 ---------- */
 .fold-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
@@ -870,15 +873,6 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
     <div id="wbExportBox" class="wb-overlay hidden"><div class="wb-import-box">
       <h3>&#8595; 导出词库 / Export word bank</h3>
       <p class="wb-media-note">导出按 <b>Quizlet 标准</b>设计：Tab 两列、无表头、无 BOM，<b>Quizlet / Blooket / Wordwall 三平台兼容</b>。点「复制」会同时写入文本和表格两种格式：粘到 <b>Wordwall 双列表格的第一个格子 Ctrl+V</b> 会整表填入；粘到 Quizlet / Blooket 用「导入」即可。也能下载成表格或备份。<b>【防丢失】点「备份整库 JSON」会把全部文件夹和词条存成一个文件，请把它上传到 GitHub 仓库根目录保存；万一清了浏览器数据，用「从备份恢复」或页面自动提示即可找回。</b></p>
-      <label class="f" style="display:block;margin:10px 0"><span>用途 / Target（选 Blooket 会自动设成它要的格式）</span>
-        <select class="in" id="wbExPreset" style="width:100%;margin-top:5px">
-          <option value="custom">自定义 · 自己选字段和分隔符</option>
-          <option value="blooket">Blooket / Quizlet · 词句 + 英文（Tab 两列）</option>
-          <option value="wordwall">Wordwall · 词句 + 英文（Tab 两列）</option>
-          <option value="print">打印词表 · 词句 + 拼音 + 英文（空格）</option>
-        </select>
-      </label>
-      <p class="wb-media-note" id="wbExHint" style="margin:0 0 10px"></p>
       <div class="wb-imp-fields">
         <b>导出字段 / Fields</b>
         <label><input type="checkbox" id="wbExHanzi" checked disabled> 词句（必选）</label>
@@ -888,22 +882,35 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <label><input type="checkbox" id="wbExGroup"> 分类 / Category</label>
         <label><input type="checkbox" id="wbExParts"> 部件 / Parts</label>
       </div>
-      <label class="f" id="wbExSepRow" style="display:block;margin:12px 0"><span>分隔方式 / Separator</span>
-        <select class="in" id="wbExSep" style="width:100%;margin-top:5px">
-          <option value="space">空格 · 纯文本，直接粘贴</option>
-          <option value="tab">Tab 制表符 · Quizlet / Wordwall 推荐</option>
-          <option value="pipe">竖线 | · 本系统格式</option>
-          <option value="comma">逗号 , · CSV / Blooket</option>
-        </select>
-      </label>
-      <div class="wb-imp-preview" id="wbExPreviewBox"><textarea class="wb-bulk" id="wbExPreview" style="height:130px" readonly></textarea></div>
-      <div class="btns" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
+      <div class="btns" style="justify-content:flex-end;margin-top:2px;flex-wrap:wrap">
         <button class="btn primary green" id="wbExCopy">&#128203; 复制文本</button>
         <button class="btn" id="wbExTxt">&#8595; TXT</button>
         <button class="btn" id="wbExCsv">&#8595; CSV 表格</button>
         <button class="btn" id="wbExJson" title="整库备份：所有文件夹+词条+录音，可上传到 GitHub 永久保存">&#8595; 备份整库 JSON</button>
         <button class="btn green" id="wbExRestore" title="从之前导出的『词库备份.json』恢复整个词库">&#8593; 从备份恢复</button>
         <input type="file" id="wbRestoreFile" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="wb-ex-row">
+        <label class="f" id="wbExUseRow"><span>用途 / Target（选 Blooket 会自动设成它要的格式）</span>
+          <select class="in" id="wbExPreset">
+            <option value="custom">自定义 · 自己选字段和分隔符</option>
+            <option value="blooket">Blooket / Quizlet · 词句 + 英文（Tab 两列）</option>
+            <option value="wordwall">Wordwall · 词句 + 英文（Tab 两列）</option>
+            <option value="print">打印词表 · 词句 + 拼音 + 英文（空格）</option>
+          </select>
+        </label>
+        <label class="f" id="wbExSepRow"><span>分隔方式 / Separator</span>
+          <select class="in" id="wbExSep">
+            <option value="space">空格 · 纯文本，直接粘贴</option>
+            <option value="tab">Tab 制表符 · Quizlet / Wordwall 推荐</option>
+            <option value="pipe">竖线 | · 本系统格式</option>
+            <option value="comma">逗号 , · CSV / Blooket</option>
+          </select>
+        </label>
+      </div>
+      <p class="wb-media-note" id="wbExHint" style="margin:0 0 8px"></p>
+      <div class="wb-imp-preview" id="wbExPreviewBox"><textarea class="wb-bulk" id="wbExPreview" style="height:130px" readonly></textarea></div>
+      <div class="btns" style="justify-content:flex-end;margin-top:12px">
         <button class="btn" id="wbExClose">关闭</button>
       </div>
     </div></div>
@@ -2326,10 +2333,11 @@ function wbExportText(){
   return wbExportRows().map(function(r){return r.join(sep)}).join('\r\n');
 }
 function wbExportRefresh(){
-  var preset=wbExPreset(),fields=$('#wbExFields'),sepRow=$('#wbExSepRow'),hint=$('#wbExHint');
+  var preset=wbExPreset(),fields=$('#wbExFields'),sepRow=$('#wbExSepRow'),useRow=$('#wbExUseRow'),hint=$('#wbExHint');
   var twoCol=(preset==='blooket'||preset==='wordwall');
   if(fields)fields.style.display=twoCol?'none':'';
   if(sepRow)sepRow.style.display=(twoCol||preset==='print')?'none':'';
+  if(useRow)useRow.style.gridColumn=(twoCol||preset==='print')?'1 / -1':'';
   if(hint){
     hint.innerHTML=twoCol
       ? '当前格式与 <b>Quizlet 导出完全一致</b>：<b>词句<TAB>英文</b>、一行一词、CRLF 换行、无表头、无 BOM。点「复制」会同时放入表格格式——到 <b>Wordwall 点双列表格第一个格子 Ctrl+V</b> 即可整表填入；到 Quizlet / Blooket 用「导入」粘贴即可。方向反了用网站的 Flip 翻转。'
