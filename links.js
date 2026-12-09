@@ -12,7 +12,7 @@
    · 以 // 开头的行是说明文字，会被忽略。
 
    本网站目前的教材：
-       · 中文（小学·暨南大学版）（133 条链接）
+       · 中文（小学·暨南大学版）（137 条链接）
        · YCT标准教程（143 条链接）
        · 幼儿汉语（26 条链接）
        · 汉语拼音（0 条链接）
@@ -24,7 +24,7 @@
 const LINK_DATA = `
 
 // ---------------------------------------------------------
-// 中文（小学·暨南大学版）（133 条）
+// 中文（小学·暨南大学版）（137 条）
 // ---------------------------------------------------------
 中文（小学·暨南大学版）|第一册|第一单元|第一课|@主题|识字（一）
 中文（小学·暨南大学版）|第一册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1185045722/%E4%B8%801%E8%AF%86%E5%AD%97%E4%B8%80%E8%8B%B1%E8%AF%AD%E8%A7%A3%E9%87%8A-flash-cards/?i=3vrcho&x=1jqt
@@ -101,6 +101,11 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第二册|第一单元|第三课|听力练习|Wordwall|https://wordwall.net/resource/121562355
 中文（小学·暨南大学版）|第二册|第一单元|第三课|句子练习|Wordwall|https://wordwall.net/resource/121562875
 中文（小学·暨南大学版）|第二册|第一单元|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6aa81e8fe6f51eb00881f746
+中文（小学·暨南大学版）|第二册|第二单元|第四课|@主题|讲礼貌
+中文（小学·暨南大学版）|第二册|第二单元|第四课|字词学习|Quizlet|https://quizlet.com/ie/1245508465/%E4%BA%8C4%E8%AE%B2%E7%A4%BC%E8%B2%8C-flash-cards/?i=3vrcho&x=1qqt
+中文（小学·暨南大学版）|第二册|第二单元|第四课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxdq4jhe
+中文（小学·暨南大学版）|第二册|第二单元|第四课|字词认读|Wordwall|https://wordwall.net/resource/125764186?wwmethod=link&wwref=5yphbrbjajvnz7r2fral
+中文（小学·暨南大学版）|第二册|第二单元|第四课|字词理解|Wordwall|https://wordwall.net/resource/125770271?wwmethod=link&wwref=wospglfuljobg5lxariv
 中文（小学·暨南大学版）|第三册|第一单元|第一课|@主题|上餐馆
 中文（小学·暨南大学版）|第三册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1211718304/%E4%B8%891%E4%B8%8A%E9%A4%90%E9%A6%86-flash-cards/?i=3vrcho&x=1jqt
 中文（小学·暨南大学版）|第三册|第一单元|第一课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?room=7BRKM
