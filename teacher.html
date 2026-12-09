@@ -2296,7 +2296,16 @@ function wbExVoice(x){
   return '';
 }
 function wbExPreset(){
-  var e=$('#wbExPreset');return e?e.value:'custom';
+  var e=$('#wbExPreset');return e?e.value:'blooket';
+}
+/* 分隔方式并入格式选项：由 preset 派生，不再单独一个下拉框 */
+function wbExSepKind(){
+  var p=wbExPreset();
+  if(p==='blooket'||p==='wordwall'||p==='custom-tab')return 'tab';
+  if(p==='print'||p==='custom-space')return 'space';
+  if(p==='custom-pipe')return 'pipe';
+  if(p==='custom-comma')return 'comma';
+  return 'tab';
 }
 function wbExportRows(){
   var preset=wbExPreset();
@@ -2310,16 +2319,14 @@ function wbExportRows(){
   }
   var ids=['wbExHanzi','wbExPinyin','wbExEn','wbExVoice','wbExGroup','wbExParts'];
   var on=ids.map(function(id){var e=$('#'+id);return !e||e.checked});
-  var sepEl=$('#wbExSep'),keepEmpty=sepEl&&sepEl.value!=='space';
+  var keepEmpty=wbExSepKind()!=='space';
   return WB_ITEMS.filter(function(x){return x.hanzi}).map(function(x){
     var vals=[x.hanzi,x.pinyin||'',x.en||'',wbExVoice(x),x.group||'',x.parts||''];
     return vals.filter(function(v,i){return on[i]&&(keepEmpty||String(v).trim())});
   });
 }
 function wbExportSep(){
-  var preset=wbExPreset();
-  if(preset==='blooket'||preset==='wordwall')return '\t';
-  var e=$('#wbExSep'),v=e?e.value:'space';
+  var v=wbExSepKind();
   return v==='tab'?'\t':v==='pipe'?' | ':v==='comma'?',':' ';
 }
 function wbExportText(){
@@ -2328,24 +2335,19 @@ function wbExportText(){
   return wbExportRows().map(function(r){return r.join(sep)}).join('\r\n');
 }
 function wbExportRefresh(){
-  var preset=wbExPreset(),fields=$('#wbExFields'),sepRow=$('#wbExSepRow'),useRow=$('#wbExUseRow'),hint=$('#wbExHint');
+  var preset=wbExPreset(),fields=$('#wbExFieldBox'),hint=$('#wbExHint');
   var twoCol=(preset==='blooket'||preset==='wordwall');
   if(fields)fields.style.display=twoCol?'none':'';
-  if(sepRow)sepRow.style.display=(twoCol||preset==='print')?'none':'';
-  if(useRow)useRow.style.gridColumn=(twoCol||preset==='print')?'1 / -1':'';
   if(hint){
     hint.innerHTML=twoCol
       ? '当前格式与 <b>Quizlet 导出完全一致</b>：<b>词句<TAB>英文</b>、一行一词、CRLF 换行、无表头、无 BOM。点「复制」会同时放入表格格式——到 <b>Wordwall 点双列表格第一个格子 Ctrl+V</b> 即可整表填入；到 Quizlet / Blooket 用「导入」粘贴即可。方向反了用网站的 Flip 翻转。'
       : preset==='print'
         ? '当前格式：<b>词句 拼音 英文</b>，空格分隔，适合打印或自己看。'
-        : '自定义字段与分隔符，可粘贴到支持该格式的系统。';
+        : '自定义字段，分隔符已按所选格式自动设好，可粘贴到支持该格式的系统。';
   }
   var t=$('#wbExPreview');if(t)t.value=wbExportText();
 }
 function wbExApplyPreset(){
-  var preset=wbExPreset(),sep=$('#wbExSep');
-  if(preset==='print'&&sep)sep.value='space';
-  if(preset==='custom'&&sep)sep.value='tab';
   wbExportRefresh();
 }
 function wbExportOpen(){
@@ -2978,7 +2980,7 @@ function initWordBank(){
   $('#wbExport').addEventListener('click',wbExportOpen);
   $('#wbExClose').addEventListener('click',function(){$('#wbExportBox').classList.add('hidden')});
   $('#wbExportBox').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden')});
-  ['wbExHanzi','wbExPinyin','wbExEn','wbExVoice','wbExGroup','wbExParts','wbExSep'].forEach(function(id){
+  ['wbExHanzi','wbExPinyin','wbExEn','wbExVoice','wbExGroup','wbExParts'].forEach(function(id){
     var el=$('#'+id);if(el)el.addEventListener('change',wbExportRefresh);
   });
   $('#wbExPreset').addEventListener('change',wbExApplyPreset);
