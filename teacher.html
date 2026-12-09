@@ -896,8 +896,8 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
       <div class="wb-ex-row">
         <label class="f"><span>导出格式 / Format（用途 + 分隔方式二合一，选好即自动配好字段和分隔符）</span>
           <select class="in" id="wbExPreset">
-            <option value="tab">Tab 制表符 · 平台导入（Quizlet / Blooket / Wordwall，词句 + 英文两列）</option>
-            <option value="space">空格 · 打印词表（词句 + 拼音 + 英文，纯文本直接粘贴）</option>
+            <option value="tab">Tab 制表符 · 平台导入（Quizlet / Blooket / Wordwall，默认词句 + 英文两列，也可自选字段）</option>
+            <option value="space">空格 · 打印词表（自选字段，纯文本直接粘贴）</option>
             <option value="pipe">竖线 | · 本系统格式（自选字段）</option>
             <option value="comma">逗号 , · CSV 表格（自选字段，Blooket 可导入）</option>
           </select>
@@ -2039,7 +2039,16 @@ function wbUid(){return 'f'+Date.now().toString(36)+Math.random().toString(36).s
 function wbEsc(s){return esc(s)}
 function wbFolder(id){for(var i=0;i<WB.folders.length;i++)if(WB.folders[i].id===id)return WB.folders[i];return null}
 function wbPath(id){var out=[],f=wbFolder(id),g=0;while(f&&g++<20){out.unshift(f.name);f=f.parent?wbFolder(f.parent):null}return out}
-function wbChildren(pid){return WB.folders.filter(function(f){return (f.parent||'')===(pid||'')})}
+/* v43：文件夹树按名称开头的数字升序（1、2、10、11），无序号的保持原相对顺序排后面。
+   只影响显示顺序，不改 WB.folders 的存储顺序，也不影响任何数据。 */
+function wbChildren(pid){
+  var kids=WB.folders.filter(function(f){return (f.parent||'')===(pid||'')});
+  var key=function(s){var m=String(s||'').trim().match(/^(\d+)/);return m?parseInt(m[1],10):null};
+  var num=[],plain=[];
+  kids.forEach(function(f,i){var n=key(f.name);if(n===null)plain.push({f:f,i:i});else num.push({f:f,n:n,i:i})});
+  num.sort(function(a,b){return a.n-b.n||a.i-b.i});
+  return num.map(function(o){return o.f}).concat(plain.map(function(o){return o.f}));
+}
 function wbCount(id){var n=Object.keys(WB.banks[id]||{}).length?0:(WB.banks[id]||[]).length; /* 本目录词条 */return n}
 /* 递归渲染文件夹树 */
 function wbIsOpen(id){return !WB.open||WB.open[id]!==false}
@@ -2305,19 +2314,15 @@ function wbExSepKind(){
 }
 function wbExportRows(){
   var preset=wbExPreset();
-  /* Tab 平台格式只认两列：Term(Tab)Definition；英文空就放回退词，绝不输出拼音列 */
-  if(preset==='tab'){
-    return WB_ITEMS.filter(function(x){return x.hanzi}).map(function(x){
-      var def=String(x.en||'').trim();
-      if(!def)def=String(x.hanzi||'').trim();  /* 没有英文时用词句本身，避免空定义导致导入失败 */
-      return [String(x.hanzi).trim(),def];
-    });
-  }
+  /* v43：四种格式统一按「自选字段」勾选输出。默认只勾词句+英文即为 Quizlet 标准两列；
+     用户加勾拼音/声音等就是自选多列。这样"自选字段"对所有格式都可用、入口始终可见。 */
   var ids=['wbExHanzi','wbExPinyin','wbExEn','wbExVoice','wbExGroup','wbExParts'];
   var on=ids.map(function(id){var e=$('#'+id);return !e||e.checked});
+  var twoCol=(preset==='tab'&&on[0]&&on[2]&&!on[1]&&!on[3]&&!on[4]&&!on[5]); /* 词句+英文两列：Quizlet 标准 */
   var keepEmpty=wbExSepKind()!=='space';
   return WB_ITEMS.filter(function(x){return x.hanzi}).map(function(x){
     var vals=[x.hanzi,x.pinyin||'',x.en||'',wbExVoice(x),x.group||'',x.parts||''];
+    if(twoCol){var def=String(x.en||'').trim();if(!def)def=String(x.hanzi).trim();vals[2]=def}
     return vals.filter(function(v,i){return on[i]&&(keepEmpty||String(v).trim())});
   });
 }
@@ -2332,20 +2337,32 @@ function wbExportText(){
 }
 function wbExportRefresh(){
   var preset=wbExPreset(),fields=$('#wbExFieldBox'),hint=$('#wbExHint');
-  var twoCol=(preset==='tab');
-  if(fields)fields.style.display=twoCol?'none':'';
+  /* v43：字段勾选区（自选字段）对所有格式始终显示，不再随 Tab 隐藏 */
+  if(fields)fields.style.display='';
+  var ids=['wbExHanzi','wbExPinyin','wbExEn','wbExVoice','wbExGroup','wbExParts'];
+  var on=ids.map(function(id){var e=$('#'+id);return !e||e.checked});
+  var onlyTwo=(on[0]&&on[2]&&!on[1]&&!on[3]&&!on[4]&&!on[5]);
   if(hint){
-    hint.innerHTML=twoCol
-      ? '当前格式与 <b>Quizlet 导出完全一致</b>：<b>词句<TAB>英文</b>、一行一词、CRLF 换行、无表头、无 BOM。点「复制」会同时放入表格格式——到 <b>Wordwall 点双列表格第一个格子 Ctrl+V</b> 即可整表填入；到 Quizlet / Blooket 用「导入」粘贴即可。方向反了用网站的 Flip 翻转。'
+    hint.innerHTML=preset==='tab'
+      ? (onlyTwo
+        ? '当前 <b>只勾了词句 + 英文</b>，导出与 <b>Quizlet 标准完全一致</b>：<b>词句<TAB>英文</b>、一行一词、CRLF 换行、无表头、无 BOM。点「复制」会同时放入表格格式——到 <b>Wordwall 点双列表格第一个格子 Ctrl+V</b> 即可整表填入；到 Quizlet / Blooket 用「导入」粘贴即可。'
+        : '当前为 <b>Tab 分隔 + 自选多列</b>（在上方字段区勾选）：拼音、声音、分类等都会导出。注意：Quizlet / Blooket 只认两列，若要去平台导入，请把字段改回只勾「词句 + 英文」。')
       : preset==='space'
-        ? '当前格式：字段按下面勾选，<b>空格</b>分隔，适合打印词表或纯文本直接粘贴。'
+        ? '当前格式：字段按上面勾选，<b>空格</b>分隔，适合打印词表或纯文本直接粘贴。'
         : preset==='pipe'
-          ? '当前格式：字段按下面勾选，<b>竖线 |</b> 分隔，本系统通用格式。'
-          : '当前格式：字段按下面勾选，<b>逗号 ,</b> 分隔的 CSV，可导入 Excel / Blooket。';
+          ? '当前格式：字段按上面勾选，<b>竖线 |</b> 分隔，本系统通用格式。'
+          : '当前格式：字段按上面勾选，<b>逗号 ,</b> 分隔的 CSV，可导入 Excel / Blooket。';
   }
   var t=$('#wbExPreview');if(t)t.value=wbExportText();
 }
 function wbExApplyPreset(){
+  /* v43：切换格式时给出该格式的推荐字段。用户随后手动勾选即"自选"，不再被重置。
+     Tab 默认只勾词句+英文（Quizlet 标准两列）；其余格式默认词句+拼音+英文。 */
+  var p=wbExPreset();
+  var def=(p==='tab')
+    ? {wbExHanzi:1,wbExPinyin:0,wbExEn:1,wbExVoice:0,wbExGroup:0,wbExParts:0}
+    : {wbExHanzi:1,wbExPinyin:1,wbExEn:1,wbExVoice:0,wbExGroup:0,wbExParts:0};
+  for(var id in def){var e=$('#'+id);if(e)e.checked=!!def[id]}
   wbExportRefresh();
 }
 function wbExportOpen(){
