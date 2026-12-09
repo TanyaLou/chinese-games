@@ -488,6 +488,9 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .wb-ex-row{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
 .wb-ex-row .f{display:block;margin:0}
 .wb-ex-row .in{width:100%;margin-top:5px}
+/* 导出预览：只留一层滚动条，去掉拖拽手柄（避免看起来像两个文本框） */
+#wbExPreviewBox{padding:0;border:0;background:transparent;min-height:0;max-height:none;overflow:visible}
+#wbExPreview{height:160px;max-height:160px;resize:none;line-height:1.7}
 @media(max-width:900px){.wb-row{grid-template-columns:24px 1fr 1fr 24px 24px 24px}.wb-row .wb-en,.wb-row .wb-group,.wb-row input[data-wbk="parts"]{display:none}.wb-imp-fields{grid-template-columns:1fr}}
 
 /* ---------- v4 · 折叠菜单 ---------- */
@@ -901,7 +904,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         </label>
       </div>
       <p class="wb-media-note" id="wbExHint" style="margin:0 0 8px"></p>
-      <div class="wb-imp-preview" id="wbExPreviewBox"><textarea class="wb-bulk" id="wbExPreview" style="height:130px" readonly></textarea></div>
+      <div class="wb-imp-preview" id="wbExPreviewBox"><textarea class="wb-bulk" id="wbExPreview" readonly></textarea></div>
       <div class="btns" style="justify-content:flex-end;margin-top:12px">
         <button class="btn" id="wbExClose">关闭</button>
       </div>
