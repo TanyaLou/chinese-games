@@ -761,6 +761,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
             <div class="wb-toolbar">
               <button class="wb-btn primary" id="wbAddRow">+ 加一行</button>
               <button class="wb-btn" id="wbBulk">批量粘贴导入</button>
+              <button class="wb-btn" id="wbSortNow" title="按词句开头的数字从小到大排列，如 8、9、10、11；没有数字的保持原位">&#8597; 按序号排序</button>
               <button class="wb-btn" id="wbAutoFill" title="只填空的项，不覆盖你已写的内容；未收录的词会联网补英文">&#9889; 补全拼音&amp;英文</button>
               <button class="wb-btn" id="wbExport" title="自选字段导出，可直接粘贴到 Quizlet / Wordwall / Blooket">&#8595; 导出词库</button>
               <button class="wb-btn" id="wbUploadBtn">&#8593; 上传词库文档</button>
@@ -2068,9 +2069,28 @@ function renderWbTree(){
   $('#wbPath').textContent=path||'选择一个课文件夹开始添加生词';
   $('#wbTitle').textContent=f?f.name:'词句库';
 }
+/* v38 · 按词句开头的序号升序排列：8下雪了 / 9笑一笑 / 10谁跑得快 → 正序。
+   没有序号的词条保持原相对顺序，排在后面。quiet=true 时只重排不保存。 */
+function wbSortByNo(quiet){
+  if(!WB_CUR||!WB_ITEMS.length)return false;
+  var key=function(s){var m=String(s||'').trim().match(/^(\d+)/);return m?parseInt(m[1],10):null};
+  var before=WB_ITEMS.map(function(x){return String(x.hanzi||'')}).join('\u0001');
+  var numbered=[],plain=[];
+  WB_ITEMS.forEach(function(x,i){
+    var n=key(x.hanzi);
+    if(n===null)plain.push({x:x,i:i});
+    else numbered.push({x:x,i:i,n:n});
+  });
+  numbered.sort(function(a,b){return a.n-b.n||a.i-b.i});
+  WB_ITEMS=numbered.map(function(o){return o.x}).concat(plain.map(function(o){return o.x}));
+  var changed=before!==WB_ITEMS.map(function(x){return String(x.hanzi||'')}).join('\u0001');
+  if(changed&&!quiet){wbSave();renderWbRows()}
+  return changed;
+}
 /* 打开文件夹：载入该文件夹的词库 */
 function wbOpen(id){
   WB_CUR=id;WB_ITEMS=(WB.banks[id]||[]).map(function(x){return {hanzi:x.hanzi||'',pinyin:x.pinyin||'',en:x.en||'',group:x.group||'',parts:x.parts||'',img:x.img||'',audio:x.audio||'',tts:x.tts||'',useAuto:!!x.useAuto,accent:x.accent||'',voice:x.voice||'',rate:x.rate||''}});
+  wbSortByNo(true);  /* 打开时自动按序号排好；不改动已保存数据 */
   /* 关键：单击打开时绝不重建树 DOM，否则第二次点击落在新节点上，dblclick 永远不触发 */
   var nodes=$('#wbTree').querySelectorAll('.wb-node');
   for(var i=0;i<nodes.length;i++){
@@ -2933,6 +2953,11 @@ function initWordBank(){
   });
   $('#wbBulkCancel').addEventListener('click',function(){
     $('#wbBulkBox').classList.add('hidden');$('#wbBulk').textContent='批量粘贴导入';
+  });
+  $('#wbSortNow').addEventListener('click',function(){
+    if(!WB_CUR){toast('先打开一个词库文件夹 / Open a folder first');return}
+    var changed=wbSortByNo(false);
+    toast(changed?'已按开头序号排好 / Sorted by number':'顺序已经是对的 / Already in order');
   });
   $('#wbBulkGo').addEventListener('click',function(){
     var its=wbParse($('#wbBulkText').value);
