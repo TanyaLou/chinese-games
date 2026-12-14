@@ -12,8 +12,8 @@
    · 以 // 开头的行是说明文字，会被忽略。
 
    本网站目前的教材：
-       · 中文（小学·暨南大学版）（143 条链接）
-       · YCT标准教程（146 条链接）
+       · 中文（小学·暨南大学版）（147 条链接）
+       · YCT标准教程（158 条链接）
        · 幼儿汉语（26 条链接）
        · 汉语拼音（0 条链接）
 
@@ -24,7 +24,7 @@
 const LINK_DATA = `
 
 // ---------------------------------------------------------
-// 中文（小学·暨南大学版）（143 条）
+// 中文（小学·暨南大学版）（147 条）
 // ---------------------------------------------------------
 中文（小学·暨南大学版）|第一册|第一单元|第一课|@主题|识字（一）
 中文（小学·暨南大学版）|第一册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1185045722/%E4%B8%801%E8%AF%86%E5%AD%97%E4%B8%80%E8%8B%B1%E8%AF%AD%E8%A7%A3%E9%87%8A-flash-cards/?i=3vrcho&x=1jqt
@@ -109,6 +109,11 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第二册|第二单元|第四课|听力练习|Wordwall|https://wordwall.net/resource/125772170?wwmethod=link&wwref=syshrvdgbccrjenac5lc
 中文（小学·暨南大学版）|第二册|第二单元|第四课|句子练习|Wordwall|https://wordwall.net/resource/125772648?wwmethod=link&wwref=4g5qsyiexpr35uof6ts0
 中文（小学·暨南大学版）|第二册|第二单元|第四课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b19688e0e6933a107d219e4
+中文（小学·暨南大学版）|第二册|第二单元|第五课|@主题|过生日
+中文（小学·暨南大学版）|第二册|第二单元|第五课|字词学习|Quizlet|https://quizlet.com/ie/1246519185/%E4%BA%8C5%E8%BF%87%E7%94%9F%E6%97%A5-flash-cards/?i=3vrcho&x=1jqt
+中文（小学·暨南大学版）|第二册|第二单元|第五课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxiv3stu
+中文（小学·暨南大学版）|第二册|第二单元|第五课|字词认读|Wordwall|https://wordwall.net/resource/125916990?wwmethod=link&wwref=06tiefbqg4raowsxfk4j
+中文（小学·暨南大学版）|第二册|第二单元|第五课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b1c067f706da2b38e8377b1
 中文（小学·暨南大学版）|第三册|第一单元|第一课|@主题|上餐馆
 中文（小学·暨南大学版）|第三册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1211718304/%E4%B8%891%E4%B8%8A%E9%A4%90%E9%A6%86-flash-cards/?i=3vrcho&x=1jqt
 中文（小学·暨南大学版）|第三册|第一单元|第一课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?room=7BRKM
@@ -193,7 +198,7 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第五册|第一单元|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b0da69b6e38313a8cbf4dec
 
 // ---------------------------------------------------------
-// YCT标准教程（146 条）
+// YCT标准教程（158 条）
 // ---------------------------------------------------------
 YCT标准教程|第一册|全册12课|第一课|字词学习|Quizlet|https://quizlet.com/ie/1112022676/%E4%B8%801%E4%BD%A0%E5%A5%BD%E6%8B%BC%E9%9F%B3-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第一册|全册12课|第一课|听力练习|Wordwall|https://wordwall.net/resource/86361339
@@ -326,18 +331,28 @@ YCT标准教程|第三册|全册12课|第二课|打字练习|Blooket|https://pla
 YCT标准教程|第三册|全册12课|第三课|@主题|我在画画儿呢
 YCT标准教程|第三册|全册12课|第三课|字词学习|Quizlet|https://quizlet.com/ie/1210383540/%E4%B8%893%E6%88%91%E5%9C%A8%E7%94%BB%E7%94%BB%E5%84%BF%E5%91%A2-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第三册|全册12课|第三课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mvw9sojw
+YCT标准教程|第三册|全册12课|第三课|字词认读|Wordwall|https://wordwall.net/resource/124080409?wwmethod=link&wwref=rcwqxxdxzjwra2p7xv5i
+YCT标准教程|第三册|全册12课|第三课|字词理解|Wordwall|https://wordwall.net/resource/126014810?wwmethod=link&wwref=w6yuga3fpddk1917s06b
+YCT标准教程|第三册|全册12课|第三课|听力练习|Wordwall|https://wordwall.net/resource/126015296?wwmethod=link&wwref=z2smpz4max37b4ze7el1
+YCT标准教程|第三册|全册12课|第三课|句子练习|Wordwall|https://wordwall.net/resource/126015058?wwmethod=link&wwref=huzkw2kofchrlznqwnt7
 YCT标准教程|第三册|全册12课|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6afb2b4d5850c6f578fcfd26
 YCT标准教程|第三册|全册12课|第四课|@主题|喂，您好
 YCT标准教程|第三册|全册12课|第四课|字词学习|Quizlet|https://quizlet.com/ie/1210734519/%E4%B8%894%E5%96%82%E6%82%A8%E5%A5%BD-flash-cards/?i=3vrcho&x=1qqt
+YCT标准教程|第三册|全册12课|第四课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxlq0wrb
+YCT标准教程|第三册|全册12课|第四课|字词理解|Wordwall|https://wordwall.net/resource/126012501?wwmethod=link&wwref=px5ey66tg1857m7hdvj1
+YCT标准教程|第三册|全册12课|第四课|听力练习|Wordwall|https://wordwall.net/resource/126013058?wwmethod=link&wwref=heeetv1re3jj5awhh44y
+YCT标准教程|第三册|全册12课|第四课|句子练习|Wordwall|https://wordwall.net/resource/126013319?wwmethod=link&wwref=xif7jp3zxqpbwtyzjg9e
 YCT标准教程|第三册|全册12课|第四课|打字练习|Blooket|https://play.blooket.com/play?hwId=6afb337ffc79af9bfc4c310c
 YCT标准教程|第三册|全册12课|第五课|@主题|再吃几个
 YCT标准教程|第三册|全册12课|第五课|字词学习|Quizlet|https://quizlet.com/ie/1210741175/%E4%B8%895%E5%86%8D%E5%90%83%E5%87%A0%E4%B8%AA-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第三册|全册12课|第五课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxm1dsbz
 YCT标准教程|第三册|全册12课|第五课|字词理解|Wordwall|https://wordwall.net/resource/119893760
 YCT标准教程|第三册|全册12课|第五课|听力练习|Wordwall|https://wordwall.net/resource/119894756
 YCT标准教程|第三册|全册12课|第五课|句子练习|Wordwall|https://wordwall.net/resource/119895384
 YCT标准教程|第三册|全册12课|第五课|打字练习|Blooket|https://play.blooket.com/play?hwId=6ab6507108787c6fd9dbe82d
 YCT标准教程|第三册|全册12课|第六课|@主题|我能自己穿
 YCT标准教程|第三册|全册12课|第六课|字词学习|Quizlet|https://quizlet.com/ie/1219200264/%E4%B8%896%E6%88%91%E8%83%BD%E8%87%AA%E5%B7%B1%E7%A9%BF-flash-cards/?i=3vrcho&x=1qqt
+YCT标准教程|第三册|全册12课|第六课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxm1gvpk
 YCT标准教程|第三册|全册12课|第六课|综合练习1|Wordwall|https://wordwall.net/resource/120871731
 YCT标准教程|第三册|全册12课|第六课|综合练习2|Wordwall|https://wordwall.net/resource/120872654
 YCT标准教程|第三册|全册12课|第六课|听力练习|Wordwall|https://wordwall.net/resource/120872982
@@ -352,8 +367,10 @@ YCT标准教程|第三册|全册12课|第七课|句子练习|Wordwall|https://wo
 YCT标准教程|第三册|全册12课|第七课|打字练习|Blooket|https://play.blooket.com/play?hwId=6ae611a32412fb3b434daa88
 YCT标准教程|第三册|全册12课|第八课|@主题|下雪了
 YCT标准教程|第三册|全册12课|第八课|字词学习|Quizlet|https://quizlet.com/ie/1239715500/%E4%B8%898%E4%B8%8B%E9%9B%AA%E4%BA%86-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第三册|全册12课|第八课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxm1q4zb
 YCT标准教程|第三册|全册12课|第九课|@主题|笑一笑
 YCT标准教程|第三册|全册12课|第九课|字词学习|Quizlet|https://quizlet.com/ie/1239721782/%E4%B8%899%E7%AC%91%E4%B8%80%E7%AC%91-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第三册|全册12课|第九课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxm1r960
 YCT标准教程|第三册|全册12课|第十课|@主题|谁跑得快
 YCT标准教程|第三册|全册12课|第十课|字词学习|Quizlet|https://quizlet.com/ie/1240163159/%E4%B8%8910%E8%B0%81%E8%B7%91%E5%BE%97%E5%BF%AB-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第三册|全册12课|第十课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxgcqk5e
