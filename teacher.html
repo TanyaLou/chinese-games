@@ -2063,7 +2063,7 @@ function wbTreeHTML(pid,depth){
       : '<span class="wb-twist wb-twist-ph"></span>';
     html+='<li><div class="wb-node'+on+'" data-fid="'+esc(f.id)+'">'+
       twist+
-      '<span class="wb-label" data-open="'+esc(f.id)+'" title="单击打开；双击改名；点箭头展开/收起"><b>'+(hasSub?'&#128193;':'&#128220;')+'</b><span class="wb-nm" data-ren="'+esc(f.id)+'">'+esc(f.name)+'</span>'+(cnt?' <span style="color:#7b52ab;font-size:11px">('+cnt+'词)</span>':'')+'</span>'+
+      '<span class="wb-label" data-open="'+esc(f.id)+'"><b>'+(hasSub?'&#128193;':'&#128220;')+'</b><span class="wb-nm" data-ren="'+esc(f.id)+'" title="'+esc(f.name)+'">'+esc(f.name)+'</span>'+(cnt?' <span style="color:#7b52ab;font-size:11px">('+cnt+'词)</span>':'')+'</span>'+
       '<button class="wb-mini" data-addsub="'+esc(f.id)+'" title="在这里加子文件夹">+</button>'+
       '<button class="wb-mini" data-delf="'+esc(f.id)+'" title="删除此文件夹">&times;</button></div>'+
       '<div class="wb-inline-add hidden" data-inline="'+esc(f.id)+'"><input placeholder="子文件夹名，回车确定"><button class="wb-mini" data-inline-go="'+esc(f.id)+'">建</button><button class="wb-mini" data-inline-cancel="1">×</button></div>';
