@@ -12,8 +12,8 @@
    · 以 // 开头的行是说明文字，会被忽略。
 
    本网站目前的教材：
-       · 中文（小学·暨南大学版）（147 条链接）
-       · YCT标准教程（158 条链接）
+       · 中文（小学·暨南大学版）（149 条链接）
+       · YCT标准教程（160 条链接）
        · 幼儿汉语（26 条链接）
        · 汉语拼音（0 条链接）
 
@@ -24,7 +24,7 @@
 const LINK_DATA = `
 
 // ---------------------------------------------------------
-// 中文（小学·暨南大学版）（147 条）
+// 中文（小学·暨南大学版）（149 条）
 // ---------------------------------------------------------
 中文（小学·暨南大学版）|第一册|第一单元|第一课|@主题|识字（一）
 中文（小学·暨南大学版）|第一册|第一单元|第一课|字词学习|Quizlet|https://quizlet.com/ie/1185045722/%E4%B8%801%E8%AF%86%E5%AD%97%E4%B8%80%E8%8B%B1%E8%AF%AD%E8%A7%A3%E9%87%8A-flash-cards/?i=3vrcho&x=1jqt
@@ -189,16 +189,18 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第五册|第一单元|第二课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b071880345c42c746856640
 中文（小学·暨南大学版）|第五册|第一单元|第三课|@主题|快乐的“中华文化大乐园”
 中文（小学·暨南大学版）|第五册|第一单元|第三课|字词学习|Quizlet|https://quizlet.com/ie/1239988975/%E4%BA%943%E5%BF%AB%E4%B9%90%E7%9A%84%E4%B8%AD%E5%8D%8E%E6%96%87%E5%8C%96%E5%A4%A7%E4%B9%90%E5%9B%AD-flash-cards/?i=3vrcho&x=1jqt
+中文（小学·暨南大学版）|第五册|第一单元|第三课|汉字拼拼1|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mx3euspe
+中文（小学·暨南大学版）|第五册|第一单元|第三课|汉字拼拼2|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxgkury6
+中文（小学·暨南大学版）|第五册|第一单元|第三课|汉字拼拼3|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxgkv3rw
 中文（小学·暨南大学版）|第五册|第一单元|第三课|字词理解1|Wordwall|https://wordwall.net/resource/125116900?wwmethod=link&wwref=ojqbbfskcrsxne9ww7sf
 中文（小学·暨南大学版）|第五册|第一单元|第三课|字词理解2|Wordwall|https://wordwall.net/resource/125123430?wwmethod=link&wwref=j6dmqq4c2t0wquajnini
-中文（小学·暨南大学版）|第五册|第一单元|第三课|字词理解|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mx3euspe
 中文（小学·暨南大学版）|第五册|第一单元|第三课|听力练习1|Wordwall|https://wordwall.net/resource/125775810?wwmethod=link&wwref=nszbnsjt3y2i1rc1zgw9
 中文（小学·暨南大学版）|第五册|第一单元|第三课|听力练习2|Wordwall|https://wordwall.net/resource/125775774?wwmethod=link&wwref=tjm508assqtmotv97a43
 中文（小学·暨南大学版）|第五册|第一单元|第三课|句子练习|Wordwall|https://wordwall.net/resource/125774286?wwmethod=link&wwref=f7nut5cubbvx24771lln
 中文（小学·暨南大学版）|第五册|第一单元|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b0da69b6e38313a8cbf4dec
 
 // ---------------------------------------------------------
-// YCT标准教程（158 条）
+// YCT标准教程（160 条）
 // ---------------------------------------------------------
 YCT标准教程|第一册|全册12课|第一课|字词学习|Quizlet|https://quizlet.com/ie/1112022676/%E4%B8%801%E4%BD%A0%E5%A5%BD%E6%8B%BC%E9%9F%B3-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第一册|全册12课|第一课|听力练习|Wordwall|https://wordwall.net/resource/86361339
@@ -368,6 +370,7 @@ YCT标准教程|第三册|全册12课|第七课|打字练习|Blooket|https://pla
 YCT标准教程|第三册|全册12课|第八课|@主题|下雪了
 YCT标准教程|第三册|全册12课|第八课|字词学习|Quizlet|https://quizlet.com/ie/1239715500/%E4%B8%898%E4%B8%8B%E9%9B%AA%E4%BA%86-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第三册|全册12课|第八课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxm1q4zb
+YCT标准教程|第三册|全册12课|第八课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b201d14b3d321d791b69c3a
 YCT标准教程|第三册|全册12课|第九课|@主题|笑一笑
 YCT标准教程|第三册|全册12课|第九课|字词学习|Quizlet|https://quizlet.com/ie/1239721782/%E4%B8%899%E7%AC%91%E4%B8%80%E7%AC%91-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第三册|全册12课|第九课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxm1r960
@@ -375,6 +378,7 @@ YCT标准教程|第三册|全册12课|第十课|@主题|谁跑得快
 YCT标准教程|第三册|全册12课|第十课|字词学习|Quizlet|https://quizlet.com/ie/1240163159/%E4%B8%8910%E8%B0%81%E8%B7%91%E5%BE%97%E5%BF%AB-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第三册|全册12课|第十课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxgcqk5e
 YCT标准教程|第三册|全册12课|第十课|听力练习|Wordwall|https://wordwall.net/resource/125782907?wwmethod=link&wwref=tebxqqefu7qokka0b2de
+YCT标准教程|第三册|全册12课|第十课|得的练习|Wordwall|https://wordwall.net/resource/126303528?wwmethod=link&wwref=pm7oopwv2j9s5zkzvbnt
 YCT标准教程|第三册|全册12课|第十一课|@主题|妈妈把糖给了弟弟
 YCT标准教程|第三册|全册12课|第十一课|字词学习|Quizlet|https://quizlet.com/ie/1240175967/%E4%B8%8911%E5%A6%88%E5%A6%88%E6%8A%8A%E7%B3%96%E7%BB%99%E5%BC%9F%E5%BC%9F%E4%BA%86-%E8%8B%B1%E8%AF%AD-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第三册|全册12课|第十一课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_mxgcmzar
