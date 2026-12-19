@@ -306,9 +306,16 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .ws-sec{margin-bottom:20px;page-break-inside:avoid;break-inside:avoid}
 .ws-sec h3{font-size:15px;font-weight:700;margin-bottom:4px;border-left:4px solid #185fa5;padding-left:9px}
 .ws-sec .wsh-en{font-size:10px;color:#888;font-weight:400;margin-left:6px}
-.ws-sec .wsd{font-size:11px;color:#777;margin:0 0 10px 13px}
+.ws-sec .wsd{font-size:11px;color:#666;margin:0 0 10px 13px;line-height:1.5}
+.ws-sec .wsd-cn ruby{ruby-align:center;margin:0 1px}
+.ws-sec .wsd-cn rt{font-size:8px;color:#185fa5;font-weight:400}
+.ws-sec .wsd-en{display:block;font-size:10px;color:#999;font-style:italic;margin-top:1px}
 .ws-q{margin:9px 0 12px;font-size:14px;line-height:2.5;page-break-inside:avoid}
 .ws-q .no{display:inline-block;min-width:22px;color:#185fa5;font-weight:600}
+.ws-py-grid{display:flex;flex-wrap:wrap;gap:6px 20px;margin:8px 0 12px}
+.ws-py-item{display:inline-flex;flex-direction:column;min-width:25%;page-break-inside:avoid;font-size:14px;line-height:1.9}
+.ws-py-item b{color:#185fa5;font-weight:600}
+.ws-py-item .no{margin-right:4px}
 .ws-line{display:inline-block;border-bottom:1px solid #666;min-width:120px;height:1.1em;vertical-align:baseline}
 .ws-line.long{min-width:300px}
 .ws-line.mid{min-width:190px}
@@ -994,9 +1001,22 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <label class="f"><span>命题作文题目 / Composition topic <span class="small-en">（留空则自动用本课课文主题）</span></span>
           <input class="in" id="wsTopic" placeholder="留空自动带出课文主题"></label>
 
-        <div class="sec-title" style="margin-top:18px"><span class="dot"></span>2 · 本课词句 <span class="small-en">Content</span></div>
-        <div class="ws-src">与「设计游戏」页共用同一份词句，切换模板不丢内容。<br><span class="small-en">Shares the same word list as the Design tab.</span><br>
-          <b id="wsSrcCount">0 条</b> &nbsp; <button class="btn" id="wsUseItems" style="padding:4px 10px;font-size:11px">↻ 同步设计页词句</button></div>
+        <div class="sec-title" style="margin-top:18px"><span class="dot"></span>2 · 试卷内容 <span class="small-en">Content</span></div>
+        <div class="ws-src" style="margin-bottom:8px">
+          <b>① 自编内容 / My own words</b> <span class="small-en">（临时编写，只用于这份试卷）</span><br>
+          <textarea class="in" id="wsSelfText" spellcheck="false" style="width:100%;min-height:70px;margin-top:6px;font-size:12px;line-height:1.7" placeholder="每行一条：词句 | 拼音 | 英文&#10;例：你好 | nǐ hǎo | hello&#10;只需词句也可以，拼音和英文会自动生成"></textarea>
+          <span class="small-en" style="font-size:11px">每行一词，用 | 或空格分隔；只填词句也会自动补拼音和英文。</span>
+        </div>
+        <div class="ws-src">
+          <b>② 课文词句 / From word bank &amp; games</b> <span class="small-en">（来自词句库、游戏设计等本机已记录的内容）</span><br>
+          <span class="small-en" id="wsSrcDetail">当前同步 0 条</span> &nbsp; <button class="btn" id="wsUseItems" style="padding:4px 10px;font-size:11px">↻ 刷新已记录内容</button>
+        </div>
+
+        <label class="f" style="margin-top:12px"><span>做题说明标注 / Instruction hints <span class="small-en">（自动加在每个大题的说明文字上）</span></span>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)">
+            <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="wsHintPy" checked> 拼音在字上方 Pinyin above</label>
+            <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="wsHintEn" checked> 英文在中文下 English below</label>
+          </div></label>
 
         <div class="sec-title" style="margin-top:18px"><span class="dot"></span>3 · 勾选题型与数量 <span class="small-en">Choose sections</span></div>
         <div id="wsTypes"></div>
@@ -3414,16 +3434,44 @@ var WS_ON={pinyin:true,annotate:true,dictation:true,composition:true,matching:tr
 var WS_NUM={};WS_TYPES.forEach(function(t){WS_NUM[t.id]=t.def});
 var WS_META={name:true,'class':true,date:true,score:true};
 var WS_ANSWER=true;
+var WS_HINT_PY=true;   /* 做题说明：拼音标注在汉字上方（默认开） */
+var WS_HINT_EN=true;   /* 做题说明：英文标注在中文下方（默认开） */
 var CN_NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
 var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-function wsItems(){return parseItems($('#fItems').value,$('#modeSeg .on').dataset.mode)}
+/* v46：试卷内容 = 自编内容 + 课文词句（词句库 / 游戏设计页等本机已记录内容），合并去重。
+   自编用 vocab 模式（词句 | 拼音 | 英文）；课文 = 设计页词句 ∪ 当前打开的词句库文件夹。 */
+function wsBankItems(){
+  var design=parseItems($('#fItems').value,$('#modeSeg .on').dataset.mode);
+  var lib=[];
+  try{
+    if(typeof WB_ITEMS!=='undefined'&&WB_ITEMS&&WB_ITEMS.length){
+      lib=WB_ITEMS.filter(function(x){return x&&x.hanzi}).map(function(x){
+        return {front:x.hanzi,pinyin:x.pinyin||'',meaning:x.en||'',back:x.en||'',distractors:[]};
+      });
+    }
+  }catch(e){}
+  var out=[],seen={};
+  design.concat(lib).forEach(function(it){var k=String(it.front||'').trim();if(!k||seen[k])return;seen[k]=1;out.push(it)});
+  return out;
+}
+function wsItems(){
+  var self=parseItems(($('#wsSelfText')&&$('#wsSelfText').value)||'','vocab');
+  var out=[],seen={};
+  self.concat(wsBankItems()).forEach(function(it){
+    var k=String(it.front||'').trim();if(!k||seen[k])return;seen[k]=1;out.push(it);
+  });
+  return out;
+}
+function wsBankCount(){return wsBankItems().length}
 function wsFolderText(){return [$('#fBook').value,$('#fVol').value,$('#fUnit').value,$('#fLesson').value].filter(Boolean).join(' / ')}
 function lessonTopic(){
   try{var u=unitObj(),n=$('#fLesson').value;for(var i=0;i<u.lessons.length;i++)if(u.lessons[i].name===n)return u.lessons[i].topic||''}catch(e){}return '';
 }
 function syncWorksheetMeta(){var f=$('#wsFolder');if(f)f.value=wsFolderText();var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题')}
-function syncWorksheetCount(){var e=$('#wsSrcCount');if(e)e.textContent=wsItems().length+' 条'}
+function syncWorksheetCount(){
+  var d=$('#wsSrcDetail');if(d)d.textContent='课文词句 '+wsBankCount()+' 条 · 合计试卷内容 '+wsItems().length+' 条';
+}
 function safeName(s){return String(s||'试卷').replace(/[\\/:*?"<>|]/g,'_')}
 
 /* 试卷配置面板：题型勾选 + 数量 + 答案页 */
@@ -3467,6 +3515,28 @@ function tian(n,opt){
 }
 function line(w){return '<span class="ws-line'+(w==='long'?' long':(w==='mid'?' mid':''))+'"></span>'}
 
+/* v46：做题说明自动标注 —— 中文逐字注拼音（ruby 在字上方），英文放中文下方。
+   desc 形如「看拼音，在田字格里写出汉字。/ Look at the pinyin, write the characters.」 */
+function wsHintHTML(desc){
+  if(!desc)return '';
+  var cn=desc,en='';
+  var m=String(desc).split(/\s*\/\s*/);
+  if(m.length>1){cn=m[0].trim();en=m.slice(1).join('/').trim()}
+  var pyHtml='';
+  if(WS_HINT_PY){
+    var seg=[];
+    try{if(window.pinyinPro&&typeof window.pinyinPro.segment==='function')seg=window.pinyinPro.segment(cn)||[]}catch(e){}
+    pyHtml=seg.length
+      ? seg.map(function(o){var py=(o.result||'').trim();return py&&py!==o.origin
+          ? '<ruby>'+esc(o.origin)+'<rt>'+esc(py)+'</rt></ruby>'
+          : esc(o.origin)}).join('')
+      : esc(cn);
+  }else pyHtml=esc(cn);
+  var out='<span class="wsd-cn">'+pyHtml+'</span>';
+  if(en&&WS_HINT_EN)out+='<span class="wsd-en">'+esc(en)+'</span>';
+  return out;
+}
+
 /* 生成整份试卷的 HTML（不含外层页面），返回 {html, answers} */
 function buildWorksheetBody(){
   /* v3: 始终读设计页当前文本框，保证试卷与舞台内容一致（不留旧快照） */
@@ -3484,7 +3554,7 @@ function buildWorksheetBody(){
     '<div class="ws-meta">'+metaH.map(function(m){return '<span>'+esc(m)+'</span>'}).join('')+'</div>';
   var chosen=WS_TYPES.filter(function(t){return WS_ON[t.id]});
   var sec=0,body='',answers=[];
-  function H(name,en,desc){sec++;return '<div class="ws-sec"><h3>'+CN_NUM[sec-1]+'、'+esc(name)+' <span class="wsh-en">'+esc(en)+'</span></h3>'+(desc?'<p class="wsd">'+desc+'</p>':'')}
+  function H(name,en,desc){sec++;return '<div class="ws-sec"><h3>'+CN_NUM[sec-1]+'、'+esc(name)+' <span class="wsh-en">'+esc(en)+'</span></h3>'+(desc?'<p class="wsd">'+wsHintHTML(desc)+'</p>':'')}
   function no(i){return '<span class="no">'+(i+1)+'.</span>'}
 
   chosen.forEach(function(t){
@@ -3494,7 +3564,10 @@ function buildWorksheetBody(){
       if(!pick.length)pick=items.slice(0,n);
       if(!pick.length)return;
       body+=H(t.name,t.en,'看拼音，在田字格里写出汉字。/ Look at the pinyin, write the characters.');
-      pick.forEach(function(it,i){body+='<div class="ws-q">'+no(i)+' <b>'+esc(it.pinyin||'')+'</b> &nbsp; '+tian(Math.min(6,Math.max(2,it.front.length)),{big:true})+'</div>'});
+      /* v46：一行排多个词，节省纸张；每格含序号、拼音、田字格 */
+      body+='<div class="ws-py-grid">';
+      pick.forEach(function(it,i){body+='<div class="ws-py-item">'+no(i)+' <b>'+esc(it.pinyin||'')+'</b><br>'+tian(Math.min(6,Math.max(2,it.front.length)),{big:true})+'</div>'});
+      body+='</div>';
       body+='</div>';answers.push([t.name,pick.map(function(it){return it.front}).join('　')]);return;
     }
     if(t.id==='annotate'){
@@ -3579,9 +3652,15 @@ function wsPaperCSS(){
   '.ws-sec{margin-bottom:20px;page-break-inside:avoid}'+
   '.ws-sec h3{font-size:15px;font-weight:700;margin-bottom:4px;border-left:4px solid #185fa5;padding-left:9px}'+
   '.wsh-en{font-size:10px;color:#888;font-weight:400;margin-left:6px}'+
-  '.wsd{font-size:11px;color:#777;margin:0 0 10px 13px}'+
+  '.wsd{font-size:11px;color:#666;margin:0 0 10px 13px;line-height:1.5}'+
+  '.wsd-cn ruby{ruby-align:center;margin:0 1px}'+
+  '.wsd-cn rt{font-size:8px;color:#185fa5;font-weight:400}'+
+  '.wsd-en{display:block;font-size:10px;color:#999;font-style:italic;margin-top:1px}'+
   '.ws-q{margin:9px 0 12px;font-size:14px;line-height:2.5;page-break-inside:avoid}'+
   '.ws-q .no{color:#185fa5;font-weight:600;margin-right:6px}'+
+  '.ws-py-grid{margin:8px 0 12px;font-size:0}'+
+  '.ws-py-item{display:inline-block;vertical-align:top;width:24%;min-width:120px;font-size:14px;line-height:1.9;page-break-inside:avoid;margin-bottom:8px}'+
+  '.ws-py-item b{color:#185fa5;font-weight:600}'+
   '.ws-line{display:inline-block;border-bottom:1px solid #666;min-width:120px;height:1em;vertical-align:baseline}'+
   '.ws-line.long{min-width:300px}.ws-line.mid{min-width:190px}'+
   '.tian{border-collapse:collapse;width:34px;height:34px;display:inline-table;vertical-align:middle;margin:2px 3px;border:1.5px solid #d98b8b}'+
@@ -3632,7 +3711,7 @@ function saveWorksheet(){
   var b=buildWorksheetBody();if(!b.html){toast('请先勾选至少一个题型');return}
   var g=readForm();g.template='worksheet';g.title=b.title;
   g.author=($('#wsAuthor').value||'').trim()||g.author;
-  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||''};
+  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN};
   var idx=-1;for(var i=0;i<games.length;i++)if(games[i].id===g.id){idx=i;break}
   if(idx>=0)games[idx]=g;else games.push(g);
   persist();renderLibrary();toast('试卷已存入教材文件夹 / Worksheet saved');
@@ -3643,6 +3722,9 @@ function loadWorksheet(g){
   WS_NUM=JSON.parse(JSON.stringify(g.ws.num||{}));
   WS_META=JSON.parse(JSON.stringify(g.ws.meta||{name:true,'class':true,date:true,score:true}));
   WS_ANSWER=!!g.ws.answer;$('#wsWithAnswer').checked=WS_ANSWER;
+  WS_HINT_PY=g.ws.hintPy!==false;WS_HINT_EN=g.ws.hintEn!==false;
+  $('#wsHintPy').checked=WS_HINT_PY;$('#wsHintEn').checked=WS_HINT_EN;
+  $('#wsSelfText').value=g.ws.selfText||'';
   $('#wsTopic').value=g.ws.topic||'';$('#wsTitle').value=g.title||'';
   buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
   return true;
@@ -3694,6 +3776,7 @@ function boot(){
   $('#fLesson').addEventListener('change',function(){scheduleRegen();syncWorksheetMeta()});
   $('#fItems').addEventListener('input',function(){updateCount();scheduleRegen();syncWorksheetCount()});
   $('#fItems').addEventListener('change',function(){autoFillDesignItems();updateCount();syncWorksheetCount()});
+  var wsSelf=$('#wsSelfText');if(wsSelf){wsSelf.addEventListener('input',syncWorksheetCount);wsSelf.addEventListener('change',syncWorksheetCount)}
   $('#fTitle').addEventListener('input',scheduleRegen);
   $('#fAuthor').addEventListener('input',scheduleRegen);
   $$('#tplScope button').forEach(function(b){b.addEventListener('click',function(){setTplScope(b.dataset.scope)})});
@@ -3735,7 +3818,7 @@ function boot(){
 
   /* ---------- v3: 试卷生成器绑定 ---------- */
   buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
-  $('#wsUseItems').addEventListener('click',function(){syncWorksheetCount();syncWorksheetMeta();toast('已同步设计页词句 / Synced')});
+  $('#wsUseItems').addEventListener('click',function(){syncWorksheetCount();syncWorksheetMeta();toast('已刷新词句库与设计页内容 / Synced')});
   $('#wsBuild').addEventListener('click',renderWorksheet);
   $('#wsSave').addEventListener('click',saveWorksheet);
   $('#wsWord').addEventListener('click',function(){
@@ -3755,11 +3838,12 @@ function boot(){
     else if(el.requestFullscreen)el.requestFullscreen().catch(function(){toast('浏览器不允许全屏')});
   });
   ['wsTitle','wsAuthor','wsTopic'].forEach(function(id){$('#'+id).addEventListener('input',function(){if($('#wsStage .ws-a4'))renderWorksheet()})});
-  ['wsMetaName','wsMetaClass','wsMetaDate','wsMetaScore','wsWithAnswer'].forEach(function(id){
+  ['wsMetaName','wsMetaClass','wsMetaDate','wsMetaScore','wsWithAnswer','wsHintPy','wsHintEn'].forEach(function(id){
     $('#'+id).addEventListener('change',function(){
       WS_META.name=$('#wsMetaName').checked;WS_META['class']=$('#wsMetaClass').checked;
       WS_META.date=$('#wsMetaDate').checked;WS_META.score=$('#wsMetaScore').checked;
       WS_ANSWER=$('#wsWithAnswer').checked;
+      WS_HINT_PY=$('#wsHintPy').checked;WS_HINT_EN=$('#wsHintEn').checked;
       if($('#wsStage .ws-a4'))renderWorksheet();
     });
   });
