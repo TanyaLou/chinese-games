@@ -1018,8 +1018,9 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
               <button class="btn" id="wsSrcNone" style="padding:3px 8px;font-size:11px">清空</button>
               <button class="btn" id="wsSrcDone" style="padding:3px 8px;font-size:11px">完成</button>
             </div>
+            <input class="in" id="wsSrcSearch" placeholder="搜索来源名称（文件夹 / 游戏标题）" style="width:100%;font-size:12px;margin:2px 0 4px">
             <div id="wsSrcList" style="max-height:230px;overflow:auto;font-size:12px"></div>
-            <div class="small-en" style="font-size:11px;margin-top:5px">勾选后自动更新下面的词句总数；设计页词句与词句库文件夹、已存游戏都可单独选。</div>
+            <div class="small-en" style="font-size:11px;margin-top:5px">点分组标题展开/收起；勾选后词句总数实时更新。「全选 / 清空」作用于全部来源，不只当前展开的。</div>
           </div>
         </div>
 
@@ -3454,6 +3455,7 @@ var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
    来源：设计页当前词句 / 词句库任意文件夹 / 已归档游戏设计。
    WS_SRC_SEL=null 表示默认（设计页 + 当前打开的词句库文件夹），保持 v46 行为。 */
 var WS_SRC_SEL=null;
+var WS_SRC_OPEN={design:true,wb:false,game:false};  /* 分组折叠状态；搜索时临时全部展开 */
 function wsDefaultSrc(){
   var a=['design'];
   try{if(typeof WB_CUR!=='undefined'&&WB_CUR)a.push('wb:'+WB_CUR)}catch(e){}
@@ -3498,18 +3500,23 @@ function wsSourceList(){
 function renderWsSrcPicker(){
   var box=$('#wsSrcList');if(!box)return;
   var sel=wsGetSel(),srcs=wsSourceList();
-  var groups=[['design','设计页'],['wb','词句库文件夹'],['game','游戏设计归档']],h='';
+  var si=$('#wsSrcSearch'),kw=(si&&si.value||'').trim().toLowerCase();
+  var groups=[['design','设计页'],['wb','词句库文件夹'],['game','游戏设计归档']],h='',shown=0;
   groups.forEach(function(gp){
-    var arr=srcs.filter(function(s){return s.group===gp[0]});
+    var arr=srcs.filter(function(s){return s.group===gp[0]&&(!kw||String(s.label).toLowerCase().indexOf(kw)>=0)});
     if(!arr.length)return;
-    h+='<div style="font-size:11px;color:var(--muted);font-weight:600;margin:6px 0 3px">'+gp[1]+'</div>';
-    arr.forEach(function(s){
-      h+='<label style="display:flex;gap:6px;align-items:center;padding:3px 2px;cursor:pointer">'+
+    shown+=arr.length;
+    var picked=arr.filter(function(s){return sel.indexOf(s.id)>=0}).length;
+    var open=kw?true:!!WS_SRC_OPEN[gp[0]];
+    h+='<div data-grp="'+gp[0]+'" style="font-size:12px;font-weight:600;margin:6px 0 2px;padding:2px 0;cursor:pointer;user-select:none">'+
+       (open?'▾':'▸')+' '+gp[1]+' <span style="color:var(--muted);font-weight:400">'+arr.length+' 项 · 已选 '+picked+'</span></div>';
+    if(open)arr.forEach(function(s){
+      h+='<label style="display:flex;gap:6px;align-items:center;padding:3px 2px 3px 14px;cursor:pointer">'+
          '<input type="checkbox" data-src="'+esc(s.id)+'"'+(sel.indexOf(s.id)>=0?' checked':'')+'>'+
          '<span>'+esc(s.label)+'</span><span style="color:var(--muted)">('+s.count+' 词)</span></label>';
     });
   });
-  box.innerHTML=h||'<span class="small-en">暂无可选内容</span>';
+  box.innerHTML=h||'<span class="small-en">'+(kw?'没有找到匹配的来源':'暂无可选内容')+'</span>';
 }
 function wsSetSel(a){WS_SRC_SEL=Array.isArray(a)?a.slice():[];renderWsSrcPicker();syncWorksheetCount();if($('#wsStage .ws-a4'))renderWorksheet()}
 function wsBankItems(){
@@ -3920,6 +3927,16 @@ function boot(){
     if(!t.checked)sel=sel.filter(function(x){return x!==id});
     wsSetSel(sel);
   });
+  wsSrcListEl.addEventListener('click',function(e){
+    var t=e.target,head=null;
+    while(t&&t!==wsSrcListEl){if(t.getAttribute&&t.getAttribute('data-grp')){head=t;break}t=t.parentNode}
+    if(!head)return;
+    var g=head.getAttribute('data-grp');
+    WS_SRC_OPEN[g]=!WS_SRC_OPEN[g];
+    renderWsSrcPicker();
+  });
+  var wsSrcSearchEl=$('#wsSrcSearch');
+  if(wsSrcSearchEl)wsSrcSearchEl.addEventListener('input',renderWsSrcPicker);
   var wsSrcAllBtn=$('#wsSrcAll'),wsSrcNoneBtn=$('#wsSrcNone'),wsSrcDoneBtn=$('#wsSrcDone');
   if(wsSrcAllBtn)wsSrcAllBtn.addEventListener('click',function(){wsSetSel(wsSourceList().map(function(s){return s.id}))});
   if(wsSrcNoneBtn)wsSrcNoneBtn.addEventListener('click',function(){wsSetSel([])});
