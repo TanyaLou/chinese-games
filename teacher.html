@@ -1008,8 +1008,19 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
           <span class="small-en" style="font-size:11px">每行一词，用 | 或空格分隔；只填词句也会自动补拼音和英文。</span>
         </div>
         <div class="ws-src">
-          <b>② 课文词句 / From word bank &amp; games</b> <span class="small-en">（来自词句库、游戏设计等本机已记录的内容）</span><br>
+          <b>② 课文词句 / From word bank &amp; games</b> <span class="small-en">（来自词句库、游戏设计等本机已记录的内容，可自选来源）</span><br>
           <span class="small-en" id="wsSrcDetail">当前同步 0 条</span> &nbsp; <button class="btn" id="wsUseItems" style="padding:4px 10px;font-size:11px">↻ 刷新已记录内容</button>
+          <button class="btn" id="wsPickSrc" style="padding:4px 10px;font-size:11px">☑ 选择来源 / Choose sources</button>
+          <div id="wsSrcPicker" style="display:none;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+              <b style="font-size:12px">勾选要用的词句来源</b>
+              <button class="btn" id="wsSrcAll" style="padding:3px 8px;font-size:11px">全选</button>
+              <button class="btn" id="wsSrcNone" style="padding:3px 8px;font-size:11px">清空</button>
+              <button class="btn" id="wsSrcDone" style="padding:3px 8px;font-size:11px">完成</button>
+            </div>
+            <div id="wsSrcList" style="max-height:230px;overflow:auto;font-size:12px"></div>
+            <div class="small-en" style="font-size:11px;margin-top:5px">勾选后自动更新下面的词句总数；设计页词句与词句库文件夹、已存游戏都可单独选。</div>
+          </div>
         </div>
 
         <label class="f" style="margin-top:12px"><span>做题说明标注 / Instruction hints <span class="small-en">（自动加在每个大题的说明文字上）</span></span>
@@ -3439,20 +3450,92 @@ var WS_HINT_EN=true;   /* 做题说明：英文标注在中文下方（默认开
 var CN_NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
 var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-/* v46：试卷内容 = 自编内容 + 课文词句（词句库 / 游戏设计页等本机已记录内容），合并去重。
-   自编用 vocab 模式（词句 | 拼音 | 英文）；课文 = 设计页词句 ∪ 当前打开的词句库文件夹。 */
-function wsBankItems(){
-  var design=parseItems($('#fItems').value,$('#modeSeg .on').dataset.mode);
-  var lib=[];
+/* v47：试卷内容 = 自编内容 + 课文词句（可自选来源），合并去重。
+   来源：设计页当前词句 / 词句库任意文件夹 / 已归档游戏设计。
+   WS_SRC_SEL=null 表示默认（设计页 + 当前打开的词句库文件夹），保持 v46 行为。 */
+var WS_SRC_SEL=null;
+function wsDefaultSrc(){
+  var a=['design'];
+  try{if(typeof WB_CUR!=='undefined'&&WB_CUR)a.push('wb:'+WB_CUR)}catch(e){}
+  return a;
+}
+function wsGetSel(){return Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():wsDefaultSrc()}
+
+/* 列出所有可勾选来源；返回 {id,label,count,group} */
+function wsSourceList(){
+  var list=[];
+  var design=[];
+  try{design=parseItems($('#fItems').value,$('#modeSeg .on').dataset.mode)}catch(e){}
+  list.push({id:'design',label:'设计页当前词句',count:design.length,group:'design'});
+  /* 词句库：设计页可能先于词句库打开，先补一次本机加载；按左侧树的序号顺序展开子文件夹 */
   try{
-    if(typeof WB_ITEMS!=='undefined'&&WB_ITEMS&&WB_ITEMS.length){
-      lib=WB_ITEMS.filter(function(x){return x&&x.hanzi}).map(function(x){
-        return {front:x.hanzi,pinyin:x.pinyin||'',meaning:x.en||'',back:x.en||'',distractors:[]};
+    if(typeof WB!=='undefined'&&$('#wbTree')&&!$('#wbTree').dataset.ready)WB=wbLoad();
+    if(typeof WB!=='undefined'&&WB.folders){
+      var all=[];
+      if(typeof wbChildren==='function'){
+        (function walk(pid,d){wbChildren(pid).forEach(function(f){all.push(f);if(d<8)walk(f.id,d+1)})})('',0);
+      }else all=WB.folders.slice();
+      all.forEach(function(f){
+        var items=(WB.banks[f.id]||[]).filter(function(x){return x&&String(x.hanzi||'').trim()});
+        if(!items.length)return;
+        var path=wbPath(f.id).join(' / ')||f.name||'未命名文件夹';
+        list.push({id:'wb:'+f.id,label:path,count:items.length,group:'wb'});
       });
     }
   }catch(e){}
-  var out=[],seen={};
-  design.concat(lib).forEach(function(it){var k=String(it.front||'').trim();if(!k||seen[k])return;seen[k]=1;out.push(it)});
+  /* 游戏设计归档（排除已存试卷，避免把试卷自己当来源） */
+  try{
+    (games||[]).forEach(function(g){
+      if(g.template==='worksheet')return;
+      var items=(g.items||[]).filter(function(x){return x&&String(x.front||x.hanzi||'').trim()});
+      if(!items.length)return;
+      var label=[g.book,g.vol,g.unit,g.lesson].filter(Boolean).join(' / ')+' · '+(g.title||'未命名');
+      list.push({id:'game:'+g.id,label:label,count:items.length,group:'game'});
+    });
+  }catch(e){}
+  return list;
+}
+function renderWsSrcPicker(){
+  var box=$('#wsSrcList');if(!box)return;
+  var sel=wsGetSel(),srcs=wsSourceList();
+  var groups=[['design','设计页'],['wb','词句库文件夹'],['game','游戏设计归档']],h='';
+  groups.forEach(function(gp){
+    var arr=srcs.filter(function(s){return s.group===gp[0]});
+    if(!arr.length)return;
+    h+='<div style="font-size:11px;color:var(--muted);font-weight:600;margin:6px 0 3px">'+gp[1]+'</div>';
+    arr.forEach(function(s){
+      h+='<label style="display:flex;gap:6px;align-items:center;padding:3px 2px;cursor:pointer">'+
+         '<input type="checkbox" data-src="'+esc(s.id)+'"'+(sel.indexOf(s.id)>=0?' checked':'')+'>'+
+         '<span>'+esc(s.label)+'</span><span style="color:var(--muted)">('+s.count+' 词)</span></label>';
+    });
+  });
+  box.innerHTML=h||'<span class="small-en">暂无可选内容</span>';
+}
+function wsSetSel(a){WS_SRC_SEL=Array.isArray(a)?a.slice():[];renderWsSrcPicker();syncWorksheetCount();if($('#wsStage .ws-a4'))renderWorksheet()}
+function wsBankItems(){
+  var sel=wsGetSel(),out=[],seen={};
+  function add(list){
+    (list||[]).forEach(function(it){
+      var k=String(it.front||it.hanzi||'').trim();
+      if(!k||seen[k])return;seen[k]=1;
+      out.push({front:k,pinyin:it.pinyin||'',meaning:it.meaning||it.en||'',back:it.back||it.meaning||it.en||'',distractors:it.distractors||[]});
+    });
+  }
+  try{
+    if(sel.indexOf('design')>=0)add(parseItems($('#fItems').value,$('#modeSeg .on').dataset.mode));
+    sel.forEach(function(id){
+      if(id.indexOf('wb:')===0){
+        var fid=id.slice(3);
+        add((WB.banks[fid]||[]).map(function(x){return {front:x.hanzi,pinyin:x.pinyin||'',meaning:x.en||'',back:x.en||''}}));
+      }else if(id.indexOf('game:')===0){
+        var gid=id.slice(5),g=null;
+        for(var i=0;i<(games||[]).length;i++)if(games[i].id===gid){g=games[i];break}
+        if(g)add((g.items||[]).map(function(x){
+          return {front:x.front||x.hanzi||'',pinyin:x.pinyin||'',meaning:x.meaning||x.en||'',back:x.back||x.meaning||x.en||'',distractors:x.distractors||[]};
+        }));
+      }
+    });
+  }catch(e){}
   return out;
 }
 function wsItems(){
@@ -3470,7 +3553,9 @@ function lessonTopic(){
 }
 function syncWorksheetMeta(){var f=$('#wsFolder');if(f)f.value=wsFolderText();var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题')}
 function syncWorksheetCount(){
-  var d=$('#wsSrcDetail');if(d)d.textContent='课文词句 '+wsBankCount()+' 条 · 合计试卷内容 '+wsItems().length+' 条';
+  var d=$('#wsSrcDetail');if(!d)return;
+  var n=0;try{n=wsSourceList().filter(function(s){return wsGetSel().indexOf(s.id)>=0}).length}catch(e){}
+  d.textContent='课文词句 '+wsBankCount()+' 条（已选 '+n+' 个来源）· 合计试卷内容 '+wsItems().length+' 条';
 }
 function safeName(s){return String(s||'试卷').replace(/[\\/:*?"<>|]/g,'_')}
 
@@ -3711,7 +3796,7 @@ function saveWorksheet(){
   var b=buildWorksheetBody();if(!b.html){toast('请先勾选至少一个题型');return}
   var g=readForm();g.template='worksheet';g.title=b.title;
   g.author=($('#wsAuthor').value||'').trim()||g.author;
-  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN};
+  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN,srcSel:(Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():null)};
   var idx=-1;for(var i=0;i<games.length;i++)if(games[i].id===g.id){idx=i;break}
   if(idx>=0)games[idx]=g;else games.push(g);
   persist();renderLibrary();toast('试卷已存入教材文件夹 / Worksheet saved');
@@ -3724,6 +3809,7 @@ function loadWorksheet(g){
   WS_ANSWER=!!g.ws.answer;$('#wsWithAnswer').checked=WS_ANSWER;
   WS_HINT_PY=g.ws.hintPy!==false;WS_HINT_EN=g.ws.hintEn!==false;
   $('#wsHintPy').checked=WS_HINT_PY;$('#wsHintEn').checked=WS_HINT_EN;
+  WS_SRC_SEL=Array.isArray(g.ws.srcSel)?g.ws.srcSel.slice():null;
   $('#wsSelfText').value=g.ws.selfText||'';
   $('#wsTopic').value=g.ws.topic||'';$('#wsTitle').value=g.title||'';
   buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
@@ -3818,7 +3904,26 @@ function boot(){
 
   /* ---------- v3: 试卷生成器绑定 ---------- */
   buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
-  $('#wsUseItems').addEventListener('click',function(){syncWorksheetCount();syncWorksheetMeta();toast('已刷新词句库与设计页内容 / Synced')});
+  $('#wsUseItems').addEventListener('click',function(){renderWsSrcPicker();syncWorksheetCount();syncWorksheetMeta();toast('已刷新词句库与设计页内容 / Synced')});
+  /* v47：课文词句来源选择器 */
+  var wsPickBtn=$('#wsPickSrc'),wsPickBox=$('#wsSrcPicker');
+  if(wsPickBtn&&wsPickBox)wsPickBtn.addEventListener('click',function(){
+    var open=wsPickBox.style.display!=='none';
+    wsPickBox.style.display=open?'none':'';
+    if(!open)renderWsSrcPicker();
+  });
+  var wsSrcListEl=$('#wsSrcList');
+  if(wsSrcListEl)wsSrcListEl.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.getAttribute||!t.getAttribute('data-src'))return;
+    var id=t.getAttribute('data-src'),sel=wsGetSel();
+    if(t.checked&&sel.indexOf(id)<0)sel.push(id);
+    if(!t.checked)sel=sel.filter(function(x){return x!==id});
+    wsSetSel(sel);
+  });
+  var wsSrcAllBtn=$('#wsSrcAll'),wsSrcNoneBtn=$('#wsSrcNone'),wsSrcDoneBtn=$('#wsSrcDone');
+  if(wsSrcAllBtn)wsSrcAllBtn.addEventListener('click',function(){wsSetSel(wsSourceList().map(function(s){return s.id}))});
+  if(wsSrcNoneBtn)wsSrcNoneBtn.addEventListener('click',function(){wsSetSel([])});
+  if(wsSrcDoneBtn)wsSrcDoneBtn.addEventListener('click',function(){wsPickBox.style.display='none';toast('已更新词句来源 / Sources updated')});
   $('#wsBuild').addEventListener('click',renderWorksheet);
   $('#wsSave').addEventListener('click',saveWorksheet);
   $('#wsWord').addEventListener('click',function(){
