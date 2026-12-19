@@ -998,7 +998,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <label class="f"><span>命题老师 / Teacher</span><input class="in" id="wsAuthor" list="teacherList" placeholder="选择或输入姓名"></label>
         <label class="f"><span>教材 / 册 / 单元 / 课 <span class="small-en">（沿用归档位置，自动带出课文主题）</span></span>
           <input class="in" id="wsFolder" readonly style="background:var(--bg);color:var(--muted)"></label>
-        <label class="f"><span>命题作文题目 / Composition topic <span class="small-en">（留空则自动用本课课文主题）</span></span>
+        <label class="f"><span>作文参考题目 / Composition topic <span class="small-en">（留空则自动用本课课文主题；作文题里可参考）</span></span>
           <input class="in" id="wsTopic" placeholder="留空自动带出课文主题"></label>
 
         <div class="sec-title" style="margin-top:18px"><span class="dot"></span>2 · 试卷内容 <span class="small-en">Content</span></div>
@@ -3406,7 +3406,7 @@ function renderHowto(){
    '<p>点舞台上方「投屏控场」展开通用工具条，对 14 个模板都适用：随机抽词、掷骰子（配课堂棋盘）、30/60/90 秒倒计时、公布答案、小组计分（可加组 / 减组，与「小组 PK」同步）。工具条打印时自动隐藏，全屏时可用。</p>'+
    '<p class="en">Paper for the pupils, screen for the teacher. The control bar is hidden when printing and stays available in fullscreen.</p>'+
    '<h3>试卷生成器 / Worksheet generator</h3><ul>'+
-   '<li><b>10 种题型</b>：看拼音写汉字、找词标注 / 写拼音、听写、作文、连线、造句、看英文写词语、选词填空、词语描红、命题作文。命题作文的题目自动带出本课课文主题（读同一个 <code>data.js</code>），也可手动改。</li>'+
+   '<li><b>9 种题型</b>：看拼音写汉字、找词标注 / 写拼音、听写、作文、连线、造句、看英文写词语、选词填空、词语描红。作文题可在题型下自拟做题说明（中文 / 英文用 / 分隔），参考题目留空时自动带出本课课文主题。</li>'+
    '<li>每种题型可单独勾选、设题数或田字格个数；卷头姓名 / 班级 / 日期 / 得分栏可开关；可附一页参考答案（只给老师）。</li>'+
    '<li><b>⬇ 下载 Word (.doc)</b>：可在 Word / WPS 里直接改题目、增删格子；<b>💾 存入教材文件夹</b>会归档整份配置，其他老师点「打开」可还原全部勾选项。</li></ul>'+
    '<h3>每个游戏怎么玩 / How to play each game</h3>'+
@@ -3429,7 +3429,7 @@ function howtoCard(x){
   return '<div class="howto-card '+x.g+'"><h4>'+esc(x.n)+'</h4><div class="en">'+esc(x.en)+'</div><span class="who">'+esc(x.who)+'</span><ol>'+x.s.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol></div>';
 }
 /* ================= v3 · 试卷生成器 / Worksheet generator ================= */
-/* 10 种题型：用户指定 6 种 + 基于教材数据库补充 4 种 */
+/* 9 种题型：用户指定 6 种 + 基于教材数据库补充 3 种（命题作文已并入作文，v48 删除） */
 var WS_TYPES=[
  {id:'pinyin',  name:'看拼音写汉字',  en:'Pinyin → write characters',   unit:'题',def:6, min:1,max:30},
  {id:'annotate',name:'找词标注 / 写拼音',en:'Find the word & add pinyin',unit:'题',def:6, min:1,max:30},
@@ -3439,8 +3439,7 @@ var WS_TYPES=[
  {id:'sentence',name:'造句',            en:'Make a sentence',             unit:'题',def:5, min:1,max:30},
  {id:'en2zi',   name:'看英文写词语',    en:'English → write Chinese',     unit:'题',def:6, min:1,max:30},
  {id:'cloze',   name:'选词填空',        en:'Word bank · fill the blanks', unit:'题',def:6, min:1,max:30},
- {id:'tracing', name:'词语描红',        en:'Trace the characters',        unit:'题',def:5, min:1,max:30},
- {id:'topic',   name:'命题作文（带课文主题）',en:'Guided writing · lesson topic',unit:'格',def:60,min:8,max:400}
+ {id:'tracing', name:'词语描红',        en:'Trace the characters',        unit:'题',def:5, min:1,max:30}
 ];
 var WS_ON={pinyin:true,annotate:true,dictation:true,composition:true,matching:true,sentence:true};
 var WS_NUM={};WS_TYPES.forEach(function(t){WS_NUM[t.id]=t.def});
@@ -3448,6 +3447,7 @@ var WS_META={name:true,'class':true,date:true,score:true};
 var WS_ANSWER=true;
 var WS_HINT_PY=true;   /* 做题说明：拼音标注在汉字上方（默认开） */
 var WS_HINT_EN=true;   /* 做题说明：英文标注在中文下方（默认开） */
+var WS_COMP_DESC='';   /* 作文题自拟做题说明（中文 / English，用 / 分隔）；空=用默认说明 */
 var CN_NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
 var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -3575,12 +3575,18 @@ function buildWsTypes(){
       '<label><input type="checkbox" data-wsid="'+t.id+'"'+(on?' checked':'')+'>'+
       '<span class="tt">'+esc(t.name)+'<span>'+esc(t.en)+' &nbsp;·&nbsp; 单位：'+t.unit+'</span></span></label>'+
       '<input class="tnum" type="number" data-wsnum="'+t.id+'" value="'+(WS_NUM[t.id]||t.def)+'" min="'+t.min+'" max="'+t.max+'"'+(on?'':' disabled')+'>'+
+      (t.id==='composition'
+        ? '<div id="wsCompDescBox" style="padding:0 10px 10px;display:'+(on?'':'none')+'">'+
+          '<textarea class="in" id="wsCompDesc" spellcheck="false" placeholder="例：看图写一篇短文，至少写五句话。/ Write a short story from the picture." style="width:100%;min-height:54px;font-size:12px;line-height:1.6;margin-top:4px">'+esc(WS_COMP_DESC||'')+'</textarea>'+
+          '<div class="small-en" style="font-size:11px">自拟做题说明：中文 / English 用 / 分隔；留空用默认说明。拼音、英文标注照常生效。</div></div>'
+        : '')+
       '</div>';
   }).join('');
   $$('[data-wsid]',box).forEach(function(cb){cb.addEventListener('change',function(){
     var id=cb.dataset.wsid;WS_ON[id]=cb.checked;
     var num=$('[data-wsnum="'+id+'"]',box);if(num)num.disabled=!cb.checked;
     $('#wsBox_'+id).classList.toggle('on',cb.checked);
+    if(id==='composition'){var d=$('#wsCompDescBox');if(d)d.style.display=cb.checked?'':'none'}
     if($('#wsStage .ws-a4'))renderWorksheet();
   })});
   $$('[data-wsnum]',box).forEach(function(num){num.addEventListener('change',function(){
@@ -3589,6 +3595,8 @@ function buildWsTypes(){
     v=Math.max(t.min,Math.min(t.max,v));num.value=v;WS_NUM[t.id]=v;
     if($('#wsStage .ws-a4'))renderWorksheet();
   })});
+  var cdEl=$('#wsCompDesc');
+  if(cdEl)cdEl.addEventListener('input',function(){WS_COMP_DESC=this.value;if($('#wsStage .ws-a4'))renderWorksheet()});
 }
 function syncWsMetaChecks(){
   $('#wsMetaName').checked=!!WS_META.name;$('#wsMetaClass').checked=!!WS_META['class'];
@@ -3674,7 +3682,9 @@ function buildWorksheetBody(){
     }
     if(t.id==='composition'){
       var ct=($('#wsTopic').value||'').trim()||lessonTopic()||'';
-      body+=H(t.name,t.en,'在田字格里写一篇短文'+(ct?'，可参考题目《'+esc(ct)+'》':'')+'。/ Write a short composition in the grids.')+
+      var custom=(($('#wsCompDesc')&&$('#wsCompDesc').value)||'').trim();
+      var desc=custom||('在田字格里写一篇短文'+(ct?'，可参考题目《'+ct+'》':'')+'。/ Write a short composition in the grids.');
+      body+=H(t.name,t.en,desc)+
         '<p class="ws-q">题目：'+line('long')+'</p><div class="ws-q">'+tian(n,{per:12})+'</div></div>';return;
     }
     if(t.id==='matching'){
@@ -3713,13 +3723,6 @@ function buildWorksheetBody(){
       body+=H(t.name,t.en,'先看浅色范字，再在后面的田字格里照着写。/ Trace and copy each character.');
       pick6.forEach(function(it,i){body+='<div class="ws-q">'+no(i)+' <span style="font-size:26px;color:#b9c4cf;letter-spacing:3px">'+esc(it.front)+'</span> &nbsp; '+tian(Math.min(4,Math.max(2,it.front.length)),{big:true})+'</div>'});
       body+='</div>';return;
-    }
-    if(t.id==='topic'){
-      var topic=($('#wsTopic').value||'').trim()||lessonTopic()||'我学中文';
-      body+=H(t.name,t.en,'命题作文（题目自动取自本课课文主题，可在左侧修改）。/ Guided writing · topic taken from this lesson.')+
-        '<p class="ws-q" style="font-size:16px"><b>题目：《'+esc(topic)+'》</b></p>'+
-        '<div class="ws-bank"><b>可用词语 / Useful words：</b>'+items.slice(0,12).map(function(x){return esc(x.front)}).join(' &nbsp;·&nbsp; ')+'</div>'+
-        '<div class="ws-q">'+tian(n,{per:12})+'</div></div>';return;
     }
   });
   if(!chosen.length)return {html:'',answers:[],title:title};
@@ -3803,7 +3806,7 @@ function saveWorksheet(){
   var b=buildWorksheetBody();if(!b.html){toast('请先勾选至少一个题型');return}
   var g=readForm();g.template='worksheet';g.title=b.title;
   g.author=($('#wsAuthor').value||'').trim()||g.author;
-  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN,srcSel:(Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():null)};
+  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN,srcSel:(Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():null),compDesc:WS_COMP_DESC||''};
   var idx=-1;for(var i=0;i<games.length;i++)if(games[i].id===g.id){idx=i;break}
   if(idx>=0)games[idx]=g;else games.push(g);
   persist();renderLibrary();toast('试卷已存入教材文件夹 / Worksheet saved');
@@ -3817,6 +3820,7 @@ function loadWorksheet(g){
   WS_HINT_PY=g.ws.hintPy!==false;WS_HINT_EN=g.ws.hintEn!==false;
   $('#wsHintPy').checked=WS_HINT_PY;$('#wsHintEn').checked=WS_HINT_EN;
   WS_SRC_SEL=Array.isArray(g.ws.srcSel)?g.ws.srcSel.slice():null;
+  WS_COMP_DESC=g.ws.compDesc||'';
   $('#wsSelfText').value=g.ws.selfText||'';
   $('#wsTopic').value=g.ws.topic||'';$('#wsTitle').value=g.title||'';
   buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
