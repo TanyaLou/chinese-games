@@ -739,7 +739,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
             </div>
             <h2>试卷生成器</h2>
             <div class="en">Worksheet &nbsp;·&nbsp; Paper maker</div>
-            <div class="foot"><span class="stat">10 种题型 / 10 sections</span><span class="go">去出卷 &rarr;</span></div>
+            <div class="foot"><span class="stat">9 种题型 / 9 sections</span><span class="go">去出卷 &rarr;</span></div>
           </div>
 
           <!-- ④ 词句库 -->
@@ -3409,7 +3409,7 @@ function renderHowto(){
    '<h3>四步走 / Four steps</h3><ul>'+
    '<li><b>1 选归档位置</b>：教材 → 册 → 单元 → 课，沿用网站现有的 4 本教材目录（读的是同一个 <code>data.js</code>）。</li>'+
    '<li><b>2 填词句</b>：词汇表模式每行 <code>词语 | 拼音 | 英文释义</code>，后两项可省略；问答题模式每行 <code>问题 | 答案 | 干扰项/干扰项</code>。</li>'+
-   '<li><b>3 选模板 / 出卷</b>：14 个游戏模板，或切到「试卷生成器」用 10 种题型出卷；两处共用同一份词句。</li>'+
+   '<li><b>3 选模板 / 出卷</b>：14 个游戏模板，或切到「试卷生成器」用 9 种题型出卷；两处共用同一份词句。</li>'+
    '<li><b>4 用起来</b>：投屏点「全屏投屏」+「投屏控场」；要纸点「下载 A4 版」或「打印 / 存 PDF」；最后点「存入教材文件夹」归档。</li></ul>'+
    '<h3>下载 A4 / 存 PDF / Download &amp; print</h3><ul>'+
    '<li><b>⬇ 下载 A4 版</b>：生成自包含、离线可用的 .html，可存 U 盘、发微信、拷到教室电脑；任何浏览器打开都能打印成 A4，也能另存 PDF。</li>'+
@@ -3420,7 +3420,7 @@ function renderHowto(){
    '<p>点舞台上方「投屏控场」展开通用工具条，对 14 个模板都适用：随机抽词、掷骰子（配课堂棋盘）、30/60/90 秒倒计时、公布答案、小组计分（可加组 / 减组，与「小组 PK」同步）。工具条打印时自动隐藏，全屏时可用。</p>'+
    '<p class="en">Paper for the pupils, screen for the teacher. The control bar is hidden when printing and stays available in fullscreen.</p>'+
    '<h3>试卷生成器 / Worksheet generator</h3><ul>'+
-   '<li><b>10 种题型</b>：看拼音写汉字、找词标注 / 写拼音、听写、作文、阅读理解、连线、造句、看英文写词语、选词填空、词语描红。作文题可自拟做题说明（中文 / 英文用 / 分隔），参考题目留空时自动带出本课课文主题；阅读理解在文本框里写「标题 / 短文 / 题目」三段，题目每行一题（句末 ✓✗ 为判断、`题目|选项|选项*` 为选择、`题目=答案` 为问答），题目留空则自动生成选词填空 / 判断对错 / 回答问题。</li>'+
+   '<li><b>9 种题型</b>：看拼音写汉字、找词标注 / 写拼音、听写、作文、阅读理解、连线、造句、看英文写词语、选词填空。作文题可自拟做题说明（中文 / 英文用 / 分隔），参考题目留空时自动带出本课课文主题；阅读理解在文本框里写「标题 / 短文 / 题目」三段，题目每行一题（句末 ✓✗ 为判断、`题目|选项|选项*` 为选择、`题目=答案` 为问答），题目留空则自动生成选词填空 / 判断对错 / 回答问题。</li>'+
    '<li>每种题型可单独勾选、设题数或田字格个数；卷头姓名 / 班级 / 日期 / 得分栏可开关；可附一页参考答案（只给老师）。</li>'+
    '<li><b>⬇ 下载 Word (.doc)</b>：可在 Word / WPS 里直接改题目、增删格子；<b>💾 存入教材文件夹</b>会归档整份配置，其他老师点「打开」可还原全部勾选项。</li></ul>'+
    '<h3>每个游戏怎么玩 / How to play each game</h3>'+
@@ -3443,7 +3443,7 @@ function howtoCard(x){
   return '<div class="howto-card '+x.g+'"><h4>'+esc(x.n)+'</h4><div class="en">'+esc(x.en)+'</div><span class="who">'+esc(x.who)+'</span><ol>'+x.s.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol></div>';
 }
 /* ================= v3 · 试卷生成器 / Worksheet generator ================= */
-/* 10 种题型：用户指定 6 种 + 基于教材数据库补充 4 种（命题作文已并入作文，v48 删除；v49 新增阅读理解） */
+/* 9 种题型：用户指定 6 种 + 基于教材数据库补充 3 种（命题作文已并入作文，v48 删除；v49 新增阅读理解；v51 删除词语描红） */
 var WS_TYPES=[
  {id:'pinyin',  name:'看拼音写汉字',  en:'Pinyin → write characters',   unit:'题',def:6, min:1,max:30},
  {id:'annotate',name:'找词标注 / 写拼音',en:'Find the word & add pinyin',unit:'题',def:6, min:1,max:30},
@@ -3453,8 +3453,7 @@ var WS_TYPES=[
  {id:'matching',name:'连线',            en:'Matching',                    unit:'题',def:6, min:2,max:30},
  {id:'sentence',name:'造句',            en:'Make a sentence',             unit:'题',def:5, min:1,max:30},
  {id:'en2zi',   name:'看英文写词语',    en:'English → write Chinese',     unit:'题',def:6, min:1,max:30},
- {id:'cloze',   name:'选词填空',        en:'Word bank · fill the blanks', unit:'题',def:6, min:1,max:30},
- {id:'tracing', name:'词语描红',        en:'Trace the characters',        unit:'题',def:5, min:1,max:30}
+ {id:'cloze',   name:'选词填空',        en:'Word bank · fill the blanks', unit:'题',def:6, min:1,max:30}
 ];
 var WS_ON={pinyin:true,annotate:true,dictation:true,composition:true,matching:true,sentence:true};
 var WS_NUM={};WS_TYPES.forEach(function(t){WS_NUM[t.id]=t.def});
@@ -3831,6 +3830,8 @@ function wsBuildReadingAuto(n,items,parsed){
 }
 /* 阅读理解：有手写题目用题目，否则按勾选分支自动出题 */
 function wsBuildReading(n,items){
+  /* 生成时直接从文本框实时读取，避免 input 事件未同步导致读到旧值/空值 */
+  try{var t=$('#wsReadText');if(t)WS_READ_TEXT=t.value||''}catch(e){}
   var parsed=wsParseReadText();
   if(parsed.q.length)return wsBuildReadingManual(parsed);
   return wsBuildReadingAuto(n,items,parsed);
@@ -3912,7 +3913,9 @@ function buildWorksheetBody(){
     if(t.id==='en2zi'){
       var pick5=items.filter(function(x){return x.meaning||x.back}).slice(0,n);if(!pick5.length)return;
       body+=H(t.name,t.en,'看英文，在田字格里写出中文词语。/ Read the English, write the Chinese word.');
-      pick5.forEach(function(it,i){body+='<div class="ws-q">'+no(i)+' '+esc(it.meaning||it.back)+' &nbsp; '+tian(Math.min(6,Math.max(2,it.front.length)),{big:true})+'</div>'});
+      body+='<div class="ws-py-grid">';
+      pick5.forEach(function(it,i){body+='<div class="ws-py-item">'+no(i)+' <b>'+esc(it.meaning||it.back)+'</b><br>'+tian(Math.min(6,Math.max(2,it.front.length)),{big:true})+'</div>'});
+      body+='</div>';
       body+='</div>';answers.push([t.name,pick5.map(function(it){return it.front}).join('　')]);return;
     }
     if(t.id==='cloze'){
@@ -3923,12 +3926,6 @@ function buildWorksheetBody(){
       for(var i=0;i<n;i++){body+='<div class="ws-q">'+no(i)+' '+stems[i%stems.length]+'</div>'}
       body+='</div>';answers.push([t.name,'参考：'+bank.slice(0,Math.min(n,bank.length)).map(function(x){return x.front}).join('、')+'（顺序可不同，语义通顺即可）']);return;
     }
-    if(t.id==='tracing'){
-      var pick6=items.slice(0,n);if(!pick6.length)return;
-      body+=H(t.name,t.en,'先看浅色范字，再在后面的田字格里照着写。/ Trace and copy each character.');
-      pick6.forEach(function(it,i){body+='<div class="ws-q">'+no(i)+' <span style="font-size:26px;color:#b9c4cf;letter-spacing:3px">'+esc(it.front)+'</span> &nbsp; '+tian(Math.min(4,Math.max(2,it.front.length)),{big:true})+'</div>'});
-      body+='</div>';return;
-    }
   });
   if(!chosen.length)return {html:'',answers:[],title:title};
   var answerHTML='';
@@ -3936,7 +3933,7 @@ function buildWorksheetBody(){
     answerHTML='<div class="ws-a4"><div class="ws-h1">参考答案 / Answer key</div>'+
       '<div class="ws-sub">'+esc(title)+' &nbsp;·&nbsp; 此页只给老师 / For the teacher only</div>'+
       '<div class="ws-answer">'+answers.map(function(a,i){return '<p><b>'+CN_NUM[i]+'、'+esc(a[0])+'：</b>'+a[1]+'</p>'}).join('')+'</div>'+
-      '<p class="wsd" style="margin-top:18px">听写、作文、造句、描红及阅读理解的「回答问题」为开放题，由老师按课堂实际批改。<br><span class="small-en">Open-ended sections are marked by the teacher.</span></p></div>';
+      '<p class="wsd" style="margin-top:18px">听写、作文、造句及阅读理解的「回答问题」为开放题，由老师按课堂实际批改。<br><span class="small-en">Open-ended sections are marked by the teacher.</span></p></div>';
   }
   return {html:'<div class="ws-a4">'+head+body+'</div>'+answerHTML,answers:answers,title:title};
 }
@@ -4007,7 +4004,12 @@ function buildWorksheetStandalone(){
     '</style></head><body>'+tip+b.html+'</body></html>';
 }
 function renderWorksheet(){
-  var b=buildWorksheetBody();
+  var b;
+  try{b=buildWorksheetBody()}catch(e){
+    $('#wsStatus').textContent='生成失败：'+(e&&e.message?e.message:e);
+    $('#wsStage').innerHTML='<div class="ws-empty"><div class="big">&#9888;</div><h3>生成出错</h3><p>'+esc(e&&e.message?e.message:e)+'<br><span class="small-en">Generation error — please report this.</span></p></div>';
+    return false;
+  }
   if(!b.html){$('#wsStage').innerHTML='<div class="ws-empty"><div class="big">&#128221;</div><h3>还没有勾选题型</h3><p>左侧至少勾选一个题型，再点「生成试卷」。<br><span class="small-en">Tick at least one section.</span></p></div>';return false}
   $('#wsStage').innerHTML=b.html;
   $('#wsStatus').textContent='已生成：'+b.title+' · '+WS_TYPES.filter(function(t){return WS_ON[t.id]}).length+' 个大题'+(WS_ANSWER&&b.answers.length?' · 含答案页':'')+'。可下载 Word / 打印存 PDF / 下载 A4。';
