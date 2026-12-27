@@ -3582,11 +3582,11 @@ function wsItems(){
 }
 function wsBankCount(){return wsBankItems().length}
 function wsFolderText(){return [$('#fBook').value,$('#fVol').value,$('#fUnit').value,$('#fLesson').value].filter(Boolean).join(' / ')}
-var WS_FOLDER_MANUAL=false;   /* 教材/册/单元/课 字段是否被老师手动改过（手动值优先，不再被归档位置覆盖） */
+var WS_FOLDER_AUTO='';   /* 最近一次"自动带出"的归档位置文本：输入框为空或仍是该值时跟随归档更新；老师手动改过则不覆盖 */
 function lessonTopic(){
   try{var u=unitObj(),n=$('#fLesson').value;for(var i=0;i<u.lessons.length;i++)if(u.lessons[i].name===n)return u.lessons[i].topic||''}catch(e){}return '';
 }
-function syncWorksheetMeta(){var f=$('#wsFolder');if(f&&!WS_FOLDER_MANUAL)f.value=wsFolderText();var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题')}
+function syncWorksheetMeta(){var f=$('#wsFolder');if(f){var auto=wsFolderText();if(f.value===''||f.value===WS_FOLDER_AUTO)f.value=auto;WS_FOLDER_AUTO=auto}var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题')}
 function syncWorksheetCount(){
   var d=$('#wsSrcDetail');if(!d)return;
   var n=0;try{n=wsSourceList().filter(function(s){return wsGetSel().indexOf(s.id)>=0}).length}catch(e){}
@@ -4200,7 +4200,7 @@ function loadWorksheet(g){
   $('#wsSelfText').value=g.ws.selfText||'';
   $('#wsTopic').value=g.ws.topic||'';$('#wsTitle').value=g.title||'';
   buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();
-  if(g.ws.folder){$('#wsFolder').value=g.ws.folder;WS_FOLDER_MANUAL=true;}
+  if(g.ws.folder)$('#wsFolder').value=g.ws.folder;
   syncWorksheetCount();
   return true;
 }
@@ -4341,7 +4341,7 @@ function boot(){
     if(document.fullscreenElement)document.exitFullscreen();
     else if(el.requestFullscreen)el.requestFullscreen().catch(function(){toast('浏览器不允许全屏')});
   });
-  ['wsTitle','wsAuthor','wsTopic','wsFolder'].forEach(function(id){$('#'+id).addEventListener('input',function(){if(id==='wsFolder')WS_FOLDER_MANUAL=($('#wsFolder').value||'').trim()!=='';if($('#wsStage .ws-a4'))renderWorksheet()})});
+  ['wsTitle','wsAuthor','wsTopic','wsFolder'].forEach(function(id){$('#'+id).addEventListener('input',function(){if($('#wsStage .ws-a4'))renderWorksheet()})});
   ['wsMetaName','wsMetaClass','wsMetaDate','wsMetaScore','wsWithAnswer','wsHintPy','wsHintEn'].forEach(function(id){
     $('#'+id).addEventListener('change',function(){
       WS_META.name=$('#wsMetaName').checked;WS_META['class']=$('#wsMetaClass').checked;
