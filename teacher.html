@@ -3458,7 +3458,7 @@ var WS_TYPES=[
  {id:'cloze',   name:'选词填空',        en:'Word bank · fill the blanks', unit:'题',def:6, min:1,max:30},
  {id:'freeform',name:'自由出题',        en:'Write your own questions',    unit:'题',def:1, min:1,max:1}
 ];
-var WS_ON={pinyin:true,annotate:true,dictation:true,composition:true,matching:true,sentence:true};
+var WS_ON={};  /* 首页默认不勾选任何题型，由老师自行勾选 */
 var WS_NUM={};WS_TYPES.forEach(function(t){WS_NUM[t.id]=t.def});
 var WS_META={name:true,'class':true,date:true,score:true};
 var WS_ANSWER=true;
@@ -4133,7 +4133,7 @@ function saveWorksheet(){
 }
 function loadWorksheet(g){
   if(!g.ws)return false;
-  WS_ON=JSON.parse(JSON.stringify(g.ws.on||{pinyin:true}));
+  WS_ON=JSON.parse(JSON.stringify(g.ws.on||{}));
   WS_NUM=JSON.parse(JSON.stringify(g.ws.num||{}));
   WS_META=JSON.parse(JSON.stringify(g.ws.meta||{name:true,'class':true,date:true,score:true}));
   WS_ANSWER=!!g.ws.answer;$('#wsWithAnswer').checked=WS_ANSWER;
