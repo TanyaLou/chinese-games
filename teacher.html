@@ -1012,8 +1012,8 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <div class="sec-title"><span class="dot"></span>1 · 试卷信息 <span class="small-en">Paper header</span></div>
         <label class="f"><span>试卷名称 / Worksheet title</span><input class="in" id="wsTitle" placeholder="例如：第八课 单元小测"></label>
         <label class="f"><span>命题老师 / Teacher</span><input class="in" id="wsAuthor" list="teacherList" placeholder="选择或输入姓名"></label>
-        <label class="f"><span>教材 / 册 / 单元 / 课 <span class="small-en">（沿用归档位置，自动带出课文主题）</span></span>
-          <input class="in" id="wsFolder" readonly style="background:var(--bg);color:var(--muted)"></label>
+        <label class="f"><span>教材 / 册 / 单元 / 课 <span class="small-en">（默认沿用归档位置，可手动修改）</span></span>
+          <input class="in" id="wsFolder" placeholder="默认沿用归档位置，可手动输入教材 / 册 / 单元 / 课"></label>
         <label class="f"><span>作文参考题目 / Composition topic <span class="small-en">（留空则自动用本课课文主题；作文题里可参考）</span></span>
           <input class="in" id="wsTopic" placeholder="留空自动带出课文主题"></label>
 
@@ -3582,10 +3582,11 @@ function wsItems(){
 }
 function wsBankCount(){return wsBankItems().length}
 function wsFolderText(){return [$('#fBook').value,$('#fVol').value,$('#fUnit').value,$('#fLesson').value].filter(Boolean).join(' / ')}
+var WS_FOLDER_MANUAL=false;   /* 教材/册/单元/课 字段是否被老师手动改过（手动值优先，不再被归档位置覆盖） */
 function lessonTopic(){
   try{var u=unitObj(),n=$('#fLesson').value;for(var i=0;i<u.lessons.length;i++)if(u.lessons[i].name===n)return u.lessons[i].topic||''}catch(e){}return '';
 }
-function syncWorksheetMeta(){var f=$('#wsFolder');if(f)f.value=wsFolderText();var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题')}
+function syncWorksheetMeta(){var f=$('#wsFolder');if(f&&!WS_FOLDER_MANUAL)f.value=wsFolderText();var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题')}
 function syncWorksheetCount(){
   var d=$('#wsSrcDetail');if(!d)return;
   var n=0;try{n=wsSourceList().filter(function(s){return wsGetSel().indexOf(s.id)>=0}).length}catch(e){}
@@ -3986,7 +3987,7 @@ function buildWorksheetBody(){
   var items=wsItems();
   var title=($('#wsTitle').value||'').trim()||($('#fLesson').value||'本课')+' 单元练习';
   var author=($('#wsAuthor').value||'').trim()||$('#fAuthor').value||'利中中文学校';
-  var folder=wsFolderText();
+  var folder=($('#wsFolder').value||'').trim()||wsFolderText();
   var metaH=[];
   if(WS_META.name)metaH.push('姓名 Name：____________');
   if(WS_META['class'])metaH.push('班级 Class：____________');
@@ -4178,7 +4179,7 @@ function saveWorksheet(){
   var b=buildWorksheetBody();if(!b.html){toast('请先勾选至少一个题型');return}
   var g=readForm();g.template='worksheet';g.title=b.title;
   g.author=($('#wsAuthor').value||'').trim()||g.author;
-  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN,srcSel:(Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():null),compDesc:WS_COMP_DESC||'',readText:WS_READ_TEXT||'',readOn:JSON.parse(JSON.stringify(WS_READ_ON)),freeText:WS_FREE_TEXT||''};
+  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',folder:$('#wsFolder').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN,srcSel:(Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():null),compDesc:WS_COMP_DESC||'',readText:WS_READ_TEXT||'',readOn:JSON.parse(JSON.stringify(WS_READ_ON)),freeText:WS_FREE_TEXT||''};
   var idx=-1;for(var i=0;i<games.length;i++)if(games[i].id===g.id){idx=i;break}
   if(idx>=0)games[idx]=g;else games.push(g);
   persist();renderLibrary();toast('试卷已存入教材文件夹 / Worksheet saved');
@@ -4198,7 +4199,9 @@ function loadWorksheet(g){
   if(g.ws.readOn)WS_READ_SUBS.forEach(function(s){if(typeof g.ws.readOn[s.id]==='boolean')WS_READ_ON[s.id]=g.ws.readOn[s.id]});
   $('#wsSelfText').value=g.ws.selfText||'';
   $('#wsTopic').value=g.ws.topic||'';$('#wsTitle').value=g.title||'';
-  buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
+  buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();
+  if(g.ws.folder){$('#wsFolder').value=g.ws.folder;WS_FOLDER_MANUAL=true;}
+  syncWorksheetCount();
   return true;
 }
 
@@ -4338,7 +4341,7 @@ function boot(){
     if(document.fullscreenElement)document.exitFullscreen();
     else if(el.requestFullscreen)el.requestFullscreen().catch(function(){toast('浏览器不允许全屏')});
   });
-  ['wsTitle','wsAuthor','wsTopic'].forEach(function(id){$('#'+id).addEventListener('input',function(){if($('#wsStage .ws-a4'))renderWorksheet()})});
+  ['wsTitle','wsAuthor','wsTopic','wsFolder'].forEach(function(id){$('#'+id).addEventListener('input',function(){if(id==='wsFolder')WS_FOLDER_MANUAL=($('#wsFolder').value||'').trim()!=='';if($('#wsStage .ws-a4'))renderWorksheet()})});
   ['wsMetaName','wsMetaClass','wsMetaDate','wsMetaScore','wsWithAnswer','wsHintPy','wsHintEn'].forEach(function(id){
     $('#'+id).addEventListener('change',function(){
       WS_META.name=$('#wsMetaName').checked;WS_META['class']=$('#wsMetaClass').checked;
