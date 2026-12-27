@@ -1012,8 +1012,10 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
         <div class="sec-title"><span class="dot"></span>1 · 试卷信息 <span class="small-en">Paper header</span></div>
         <label class="f"><span>试卷名称 / Worksheet title</span><input class="in" id="wsTitle" placeholder="例如：第八课 单元小测"></label>
         <label class="f"><span>命题老师 / Teacher</span><input class="in" id="wsAuthor" list="teacherList" placeholder="选择或输入姓名"></label>
-        <label class="f"><span>教材 / 册 / 单元 / 课 <span class="small-en">（默认沿用归档位置，可手动修改）</span></span>
-          <input class="in" id="wsFolder" placeholder="默认沿用归档位置，可手动输入教材 / 册 / 单元 / 课"></label>
+        <div class="gh-pick" style="margin:0 0 10px">
+          <div class="gh-pick-t">归档位置 / Where to file it — 默认沿用设计页的教材、册、单元、课，可自行改选。<br><span class="small-en">Pick the textbook, volume, unit and lesson here.</span></div>
+          <div id="wsFolderPicker"></div>
+        </div>
         <label class="f"><span>作文参考题目 / Composition topic <span class="small-en">（留空则自动用本课课文主题；作文题里可参考）</span></span>
           <input class="in" id="wsTopic" placeholder="留空自动带出课文主题"></label>
 
@@ -3609,25 +3611,46 @@ function wsItems(){
   return out;
 }
 function wsBankCount(){return wsBankItems().length}
+/* v61：试卷生成器归档位置改为四段下拉框（教材/册/单元/课），仿照游戏设计页 ghPicker；无单元教材自动隐藏「单元」 */
+var WS_FOLDER_TOUCHED=false;   /* 老师是否手动改过试卷生成器的归档下拉框：改过后不再跟随设计页 */
+function wsDesignFolder(){var parts=[$('#fBook').value,$('#fVol').value];if(!curUnitless())parts.push($('#fUnit').value);parts.push($('#fLesson').value);return parts.filter(Boolean).join(' / ')}
 function wsFolderText(){
-  var parts=[$('#fBook').value,$('#fVol').value];
-  if(!curUnitless())parts.push($('#fUnit').value);
-  parts.push($('#fLesson').value);
-  return parts.filter(Boolean).join(' / ');
+  try{var p=readPicker('ws');return [p.book,p.vol,p.unit,p.lesson].filter(Boolean).join(' / ')}
+  catch(e){return wsDesignFolder()}
 }
-/* 解析「教材 / 册 / 单元 / 课」字段为归档段；无单元教材为「教材 / 册 / 课」三段，空或无效返回 null（供存入教材文件夹时按用户填写的路径归档） */
-function wsFolderParts(){
-  var s=($('#wsFolder').value||'').trim();if(!s)return null;
-  var p=s.split(/\s*\/\s*/).map(function(x){return x.trim()}).filter(Boolean);
-  if(!p.length)return null;
-  if(curUnitless())return {book:p[0]||'',vol:p[1]||'',unit:'',lesson:p[2]||''};
-  return {book:p[0]||'',vol:p[1]||'',unit:p[2]||'',lesson:p[3]||''};
+/* 把「教材 / 册 / 单元 / 课」文本解析回四段（供恢复存档；兼容旧存档填的 YCT） */
+function wsFolderFromText(s){
+  var p=String(s||'').split(/\s*\/\s*/).map(function(x){return x.trim()}).filter(Boolean);
+  var b=p[0]||'';if(b==='YCT')b='YCT标准教程';
+  if(bookUnitlessByName(b))return {book:b,vol:p[1]||'',unit:'',lesson:p[2]||''};
+  return {book:b,vol:p[1]||'',unit:p[2]||'',lesson:p[3]||''};
 }
-var WS_FOLDER_AUTO='';   /* 最近一次"自动带出"的归档位置文本：输入框为空或仍是该值时跟随归档更新；老师手动改过则不覆盖 */
+/* 初始化/重建试卷生成器的四段归档下拉框 */
+function wsInitFolder(cur){
+  var box=$('#wsFolderPicker');if(!box)return;
+  box.innerHTML=pickerHTML('ws');
+  bindPicker('ws',cur||{book:$('#fBook').value,vol:$('#fVol').value,unit:$('#fUnit').value,lesson:$('#fLesson').value});
+  WS_FOLDER_TOUCHED=false;
+  ['#wsBook','#wsVol','#wsUnit','#wsLesson'].forEach(function(s){
+    var e=$(s);if(e)e.addEventListener('change',function(){WS_FOLDER_TOUCHED=true;if($('#wsStage .ws-a4'))renderWorksheet()});
+  });
+}
+/* 解析归档四段（供存入教材文件夹按此路径归档）；无单元教材 unit 为空 */
+function wsFolderParts(){try{return readPicker('ws')}catch(e){return null}}
 function lessonTopic(){
   try{var u=unitObj(),n=$('#fLesson').value;for(var i=0;i<u.lessons.length;i++)if(u.lessons[i].name===n)return u.lessons[i].topic||''}catch(e){}return '';
 }
-function syncWorksheetMeta(){var f=$('#wsFolder');if(f){var auto=wsFolderText();if(f.value===''||f.value===WS_FOLDER_AUTO)f.value=auto;WS_FOLDER_AUTO=auto}var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题')}
+function syncWorksheetMeta(){
+  /* 归档下拉框：未手动改过时跟随设计页当前选择；手动改过后独立（不覆盖） */
+  var box=$('#wsFolderPicker');
+  if(box&&!WS_FOLDER_TOUCHED){
+    try{
+      var cur=readPicker('ws'),d={book:$('#fBook').value,vol:$('#fVol').value,unit:(curUnitless()?'':$('#fUnit').value),lesson:$('#fLesson').value};
+      if(cur.book!==d.book||cur.vol!==d.vol||cur.unit!==d.unit||cur.lesson!==d.lesson)wsInitFolder(d);
+    }catch(e){wsInitFolder()}
+  }
+  var t=$('#wsTopic');if(t&&!t.value.trim())t.placeholder='留空自动用：'+(lessonTopic()||'本课主题');
+}
 function syncWorksheetCount(){
   var d=$('#wsSrcDetail');if(!d)return;
   var n=0;try{n=wsSourceList().filter(function(s){return wsGetSel().indexOf(s.id)>=0}).length}catch(e){}
@@ -4028,7 +4051,7 @@ function buildWorksheetBody(){
   var items=wsItems();
   var title=($('#wsTitle').value||'').trim()||($('#fLesson').value||'本课')+' 单元练习';
   var author=($('#wsAuthor').value||'').trim()||$('#fAuthor').value||'利中中文学校';
-  var folder=($('#wsFolder').value||'').trim()||wsFolderText();
+  var folder=wsFolderText();
   var metaH=[];
   if(WS_META.name)metaH.push('姓名 Name：____________');
   if(WS_META['class'])metaH.push('班级 Class：____________');
@@ -4223,7 +4246,7 @@ function saveWorksheet(){
   /* v59: 归档路径按「教材/册/单元/课」字段优先——老师填写的路径，非空段覆盖设计页归档位置 */
   var fp=wsFolderParts();
   if(fp){if(fp.book)g.book=fp.book;if(fp.vol)g.vol=fp.vol;if(fp.unit)g.unit=fp.unit;if(fp.lesson)g.lesson=fp.lesson;}
-  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',folder:$('#wsFolder').value||'',selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN,srcSel:(Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():null),compDesc:WS_COMP_DESC||'',readText:WS_READ_TEXT||'',readOn:JSON.parse(JSON.stringify(WS_READ_ON)),freeText:WS_FREE_TEXT||''};
+  g.ws={on:JSON.parse(JSON.stringify(WS_ON)),num:JSON.parse(JSON.stringify(WS_NUM)),meta:JSON.parse(JSON.stringify(WS_META)),answer:WS_ANSWER,topic:$('#wsTopic').value||'',folder:wsFolderText(),selfText:$('#wsSelfText').value||'',hintPy:WS_HINT_PY,hintEn:WS_HINT_EN,srcSel:(Array.isArray(WS_SRC_SEL)?WS_SRC_SEL.slice():null),compDesc:WS_COMP_DESC||'',readText:WS_READ_TEXT||'',readOn:JSON.parse(JSON.stringify(WS_READ_ON)),freeText:WS_FREE_TEXT||''};
   var idx=-1;for(var i=0;i<games.length;i++)if(games[i].id===g.id){idx=i;break}
   if(idx>=0)games[idx]=g;else games.push(g);
   persist();renderLibrary();toast('试卷已存入教材文件夹 / Worksheet saved');
@@ -4243,8 +4266,9 @@ function loadWorksheet(g){
   if(g.ws.readOn)WS_READ_SUBS.forEach(function(s){if(typeof g.ws.readOn[s.id]==='boolean')WS_READ_ON[s.id]=g.ws.readOn[s.id]});
   $('#wsSelfText').value=g.ws.selfText||'';
   $('#wsTopic').value=g.ws.topic||'';$('#wsTitle').value=g.title||'';
-  buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();
-  if(g.ws.folder)$('#wsFolder').value=g.ws.folder;
+  buildWsTypes();syncWsMetaChecks();
+  if(g.ws.folder){wsInitFolder(wsFolderFromText(g.ws.folder));WS_FOLDER_TOUCHED=true;}
+  syncWorksheetMeta();
   syncWorksheetCount();
   return true;
 }
@@ -4336,7 +4360,7 @@ function boot(){
   });
 
   /* ---------- v3: 试卷生成器绑定 ---------- */
-  buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
+  wsInitFolder();buildWsTypes();syncWsMetaChecks();syncWorksheetMeta();syncWorksheetCount();
   $('#wsUseItems').addEventListener('click',function(){renderWsSrcPicker();syncWorksheetCount();syncWorksheetMeta();toast('已刷新词句库与设计页内容 / Synced')});
   /* v47：课文词句来源选择器 */
   var wsPickBtn=$('#wsPickSrc'),wsPickBox=$('#wsSrcPicker');
@@ -4385,7 +4409,7 @@ function boot(){
     if(document.fullscreenElement)document.exitFullscreen();
     else if(el.requestFullscreen)el.requestFullscreen().catch(function(){toast('浏览器不允许全屏')});
   });
-  ['wsTitle','wsAuthor','wsTopic','wsFolder'].forEach(function(id){$('#'+id).addEventListener('input',function(){if($('#wsStage .ws-a4'))renderWorksheet()})});
+  ['wsTitle','wsAuthor','wsTopic'].forEach(function(id){$('#'+id).addEventListener('input',function(){if($('#wsStage .ws-a4'))renderWorksheet()})});
   ['wsMetaName','wsMetaClass','wsMetaDate','wsMetaScore','wsWithAnswer','wsHintPy','wsHintEn'].forEach(function(id){
     $('#'+id).addEventListener('change',function(){
       WS_META.name=$('#wsMetaName').checked;WS_META['class']=$('#wsMetaClass').checked;
