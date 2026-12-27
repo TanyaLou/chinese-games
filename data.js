@@ -236,6 +236,7 @@ const TEXTBOOKS = [
     },
     {
         "name": "YCT标准教程",
+        "unitless": true,
         "icon": "fas fa-graduation-cap",
         "volumes": [
             {

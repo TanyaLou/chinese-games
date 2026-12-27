@@ -941,7 +941,7 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
           <label class="f"><span>册 Volume</span><select class="in" id="fVol"></select></label>
         </div>
         <div class="row2">
-          <label class="f"><span>单元 Unit</span><select class="in" id="fUnit"></select></label>
+          <label class="f" id="fUnitLabel"><span>单元 Unit</span><select class="in" id="fUnit"></select></label>
           <label class="f"><span>课 Lesson</span><select class="in" id="fLesson"></select></label>
         </div>
         <label class="f"><span>游戏名称 Game title</span><input class="in" id="fTitle" placeholder="例如：第八课 词汇抢答"></label>
@@ -1174,7 +1174,7 @@ var FALLBACK_BOOKS=[
    {name:'第一册',units:[{name:'第一单元',lessons:[{name:'第一课',topic:'识字 一'},{name:'第二课',topic:'识字 二'},{name:'第三课',topic:'识字 三'}]},{name:'第三单元',lessons:[{name:'第七课',topic:'小学生'},{name:'第八课',topic:'我的家'},{name:'第九课',topic:'我去学校'}]}]},
    {name:'第二册',units:[{name:'第一单元',lessons:[{name:'第一课',topic:'在中文学校'},{name:'第二课',topic:'我们的教室'},{name:'第三课',topic:'开心的一天'}]}]}
  ]},
- {name:'YCT标准教程',volumes:[
+ {name:'YCT标准教程',unitless:true,volumes:[
    {name:'第一册',units:[{name:'全册12课',lessons:[{name:'第一课',topic:'你好'},{name:'第二课',topic:'你叫什么名字'},{name:'第三课',topic:'你几岁'}]}]},
    {name:'第二册',units:[{name:'全册12课',lessons:[{name:'第一课',topic:'我今天很忙'},{name:'第八课',topic:'你去过中国吗'}]}]}
  ]},
@@ -1302,7 +1302,7 @@ function readForm(){
   var mode=$('#modeSeg .on').dataset.mode;
   return {
     id:(current&&current.id)||uid(),
-    book:$('#fBook').value,vol:$('#fVol').value,unit:$('#fUnit').value,lesson:$('#fLesson').value,
+    book:$('#fBook').value,vol:$('#fVol').value,unit:(curUnitless()?'':$('#fUnit').value),lesson:$('#fLesson').value,
     title:($('#fTitle').value||'').trim()||'未命名课堂游戏',
     author:($('#fAuthor').value||'').trim()||'未署名',
     mode:mode,template:(current&&current.template)||'quiz',
@@ -1354,8 +1354,21 @@ function setSelectOptions(sel,arr,val){
 function bookObj(){var n=$('#fBook').value;for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].name===n)return BOOKS[i];return BOOKS[0]}
 function volObj(){var b=bookObj(),n=$('#fVol').value;for(var i=0;i<b.volumes.length;i++)if(b.volumes[i].name===n)return b.volumes[i];return b.volumes[0]}
 function unitObj(){var v=volObj(),n=$('#fUnit').value;for(var i=0;i<v.units.length;i++)if(v.units[i].name===n)return v.units[i];return v.units[0]}
+/* v60：无单元教材（如 YCT 不分单元，只有第几课）—— 归档位置隐藏「单元」这一级 */
+function bookUnitless(b){return !!(b&&b.unitless)}
+function bookUnitlessByName(name){for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].name===name)return !!BOOKS[i].unitless;return false}
+function curUnitless(){return bookUnitless(bookObj())}
 function syncVol(){setSelectOptions($('#fVol'),bookObj().volumes.map(function(v){return v.name}))}
-function syncUnit(){setSelectOptions($('#fUnit'),volObj().units.map(function(u){return u.name}))}
+function syncUnit(){
+  var lab=$('#fUnitLabel'),uSel=$('#fUnit');
+  if(curUnitless()){
+    if(lab)lab.style.display='none';
+    if(uSel){uSel.innerHTML='';uSel.value='';}
+    return;
+  }
+  if(lab)lab.style.display='';
+  setSelectOptions(uSel,volObj().units.map(function(u){return u.name}));
+}
 function syncLesson(){setSelectOptions($('#fLesson'),unitObj().lessons.map(function(l){return l.name+'（'+(l.topic||'')+'）'}).map(function(s){return s.split('（')[0]}))}
 /* 课下拉显示「第X课 · 主题」但 value 只存课名 */
 function syncLessonPretty(){
@@ -3255,12 +3268,12 @@ function pickerHTML(p){
   return '<div class="up-row">'+
     '<label class="f"><span>教材 Textbook</span><select class="in" id="'+p+'Book"></select></label>'+
     '<label class="f"><span>册 / 版本 Volume</span><select class="in" id="'+p+'Vol"></select></label>'+
-    '<label class="f"><span>单元 Unit</span><select class="in" id="'+p+'Unit"></select></label>'+
+    '<label class="f" id="'+p+'UnitLabel"><span>单元 Unit</span><select class="in" id="'+p+'Unit"></select></label>'+
     '<label class="f"><span>课 Lesson</span><select class="in" id="'+p+'Lesson"></select></label></div>';
 }
 function bindPicker(p,cur){
   cur=cur||{};
-  var B=$('#'+p+'Book'),V=$('#'+p+'Vol'),U=$('#'+p+'Unit'),L=$('#'+p+'Lesson');
+  var B=$('#'+p+'Book'),V=$('#'+p+'Vol'),U=$('#'+p+'Unit'),L=$('#'+p+'Lesson'),UL=$('#'+p+'UnitLabel');
   if(!B)return;
   B.innerHTML=BOOKS.map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('');
   if(cur.book&&BOOKS.some(function(x){return x.name===cur.book}))B.value=cur.book;
@@ -3268,7 +3281,18 @@ function bindPicker(p,cur){
   function vo(b){for(var i=0;i<b.volumes.length;i++)if(b.volumes[i].name===V.value)return b.volumes[i];return b.volumes[0]}
   function uo(v){for(var i=0;i<v.units.length;i++)if(v.units[i].name===U.value)return v.units[i];return v.units[0]}
   function sL(){var u=uo(vo(bo()));L.innerHTML=(u.lessons||[]).map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('');if(cur.lesson&&Array.prototype.some.call(L.options,function(o){return o.value===cur.lesson}))L.value=cur.lesson}
-  function sU(){var v=vo(bo());U.innerHTML=v.units.map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('');if(cur.unit&&Array.prototype.some.call(U.options,function(o){return o.value===cur.unit}))U.value=cur.unit;sL()}
+  function sU(){
+    var b=bo(),v=vo(b);
+    if(bookUnitless(b)){
+      if(UL)UL.style.display='none';
+      U.innerHTML='';U.value='';
+      sL();return;
+    }
+    if(UL)UL.style.display='';
+    U.innerHTML=v.units.map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('');
+    if(cur.unit&&Array.prototype.some.call(U.options,function(o){return o.value===cur.unit}))U.value=cur.unit;
+    sL();
+  }
   function sV(){var b=bo();V.innerHTML=b.volumes.map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('');if(cur.vol&&Array.prototype.some.call(V.options,function(o){return o.value===cur.vol}))V.value=cur.vol;sU()}
   B.addEventListener('change',function(){cur={};sV()});
   V.addEventListener('change',function(){cur={};sU()});
@@ -3276,7 +3300,8 @@ function bindPicker(p,cur){
   sV();
 }
 function readPicker(p){
-  return {book:$('#'+p+'Book').value,vol:$('#'+p+'Vol').value,unit:$('#'+p+'Unit').value,lesson:$('#'+p+'Lesson').value};
+  var b=$('#'+p+'Book').value;
+  return {book:b,vol:$('#'+p+'Vol').value,unit:(bookUnitlessByName(b)?'':$('#'+p+'Unit').value),lesson:$('#'+p+'Lesson').value};
 }
 /* 游戏包：只打包本机设计的游戏/试卷，供同事导入；全校共享文件走 GitHub，不进游戏包 */
 function exportSharePack(){
@@ -3304,7 +3329,10 @@ function gameCardHTML(g){
 function foldTreeHTML(items,scope,autoOpen,unit){
   var tree={};
   function slot(b,v,l){tree[b]=tree[b]||{};tree[b][v]=tree[b][v]||{};tree[b][v][l]=tree[b][v][l]||[];return tree[b][v][l]}
-  items.forEach(function(x){slot(x.book||'未归档',x.vol||'未分册',(x.unit?x.unit+' · ':'')+(x.lesson||'未分课')).push(x)});
+  items.forEach(function(x){
+    var b=x.book||'未归档',u=(bookUnitlessByName(b)?'':(x.unit||''));
+    slot(b,x.vol||'未分册',(u?u+' · ':'')+(x.lesson||'未分课')).push(x);
+  });
   var books=Object.keys(tree),nb=books.length,nv=0,nl=0;
   books.forEach(function(b){Object.keys(tree[b]).forEach(function(v){nv++;nl+=Object.keys(tree[b][v]).length})});
   if(!books.length)return {html:'',nb:0,nv:0,nl:0};
@@ -3518,7 +3546,7 @@ function wsSourceList(){
       if(g.template==='worksheet')return;
       var items=(g.items||[]).filter(function(x){return x&&String(x.front||x.hanzi||'').trim()});
       if(!items.length)return;
-      var label=[g.book,g.vol,g.unit,g.lesson].filter(Boolean).join(' / ')+' · '+(g.title||'未命名');
+      var label=[g.book,g.vol,(bookUnitlessByName(g.book)?'':g.unit),g.lesson].filter(Boolean).join(' / ')+' · '+(g.title||'未命名');
       list.push({id:'game:'+g.id,label:label,count:items.length,group:'game'});
     });
   }catch(e){}
@@ -3581,12 +3609,18 @@ function wsItems(){
   return out;
 }
 function wsBankCount(){return wsBankItems().length}
-function wsFolderText(){return [$('#fBook').value,$('#fVol').value,$('#fUnit').value,$('#fLesson').value].filter(Boolean).join(' / ')}
-/* 解析「教材 / 册 / 单元 / 课」字段为归档四段；空或无效返回 null（供存入教材文件夹时按用户填写的路径归档） */
+function wsFolderText(){
+  var parts=[$('#fBook').value,$('#fVol').value];
+  if(!curUnitless())parts.push($('#fUnit').value);
+  parts.push($('#fLesson').value);
+  return parts.filter(Boolean).join(' / ');
+}
+/* 解析「教材 / 册 / 单元 / 课」字段为归档段；无单元教材为「教材 / 册 / 课」三段，空或无效返回 null（供存入教材文件夹时按用户填写的路径归档） */
 function wsFolderParts(){
   var s=($('#wsFolder').value||'').trim();if(!s)return null;
   var p=s.split(/\s*\/\s*/).map(function(x){return x.trim()}).filter(Boolean);
   if(!p.length)return null;
+  if(curUnitless())return {book:p[0]||'',vol:p[1]||'',unit:'',lesson:p[2]||''};
   return {book:p[0]||'',vol:p[1]||'',unit:p[2]||'',lesson:p[3]||''};
 }
 var WS_FOLDER_AUTO='';   /* 最近一次"自动带出"的归档位置文本：输入框为空或仍是该值时跟随归档更新；老师手动改过则不覆盖 */
