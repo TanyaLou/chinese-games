@@ -3807,28 +3807,43 @@ function wsParseReadDocs(){
   var txt=(WS_READ_TEXT||'').replace(/\r\n?/g,'\n');
   return txt.split(/\n\s*-{3,}\s*\n/).map(function(p){return wsParseReadDoc(p)}).filter(function(d){return d.title||d.paras.length||d.q.length});
 }
-/* 手写题目渲染：判断题 / 选择题 / 问答题 */
+/* 手写题目渲染：按题型分组（判断对错 / 选择题 / 回答问题），每组加标题、组内独立编号 */
 function wsBuildReadingManual(parsed){
   var html='',ans=[];
   if(parsed.title)html+='<div class="ws-rc-title">'+esc(parsed.title)+'</div>';
   if(parsed.paras&&parsed.paras.length)html+='<div class="ws-passage">'+wsPassageHTML(parsed.paras)+'</div>';
   var qs=wsExpandQuestions(parsed.q);
-  qs.forEach(function(qline,i){
-    var p=wsReadParseLine(qline);if(!p)return;
-    var noSpan='<span class="no">'+(i+1)+'.</span>';
-    if(p.type==='tf'){
-      html+='<div class="ws-rc-q">'+noSpan+'（　）'+esc(p.q)+'</div>';
-      ans.push((i+1)+'.'+(p.ans?'√':'×'));
-    }else if(p.type==='choice'){
-      var opts=(p.opts||[]).map(function(o,j){return '<span>'+(LETTERS[j]||String(j+1))+'. '+esc(o)+'</span>'}).join('');
-      html+='<div class="ws-rc-q">'+noSpan+esc(p.q)+'<span class="ws-rc-opts">'+opts+'</span></div>';
-      ans.push((i+1)+'.'+(p.correct===null?'（未标答案）':(LETTERS[p.correct]||String(p.correct+1))));
-    }else{
-      html+='<div class="ws-rc-q">'+noSpan+esc(p.q)+' '+line('long')+'</div>';
-      ans.push((i+1)+(p.ans?'.'+p.ans:'（开放题）'));
-    }
+  var items=[];
+  qs.forEach(function(qline){var p=wsReadParseLine(qline);if(p)items.push(p)});
+  var groups=[
+    {key:'tf',    name:'判断对错', en:'True or false (√ / ×)'},
+    {key:'choice',name:'选择题',   en:'Multiple choice'},
+    {key:'qa',    name:'回答问题', en:'Answer the questions'}
+  ];
+  var gIdx=0;
+  groups.forEach(function(g){
+    var list=items.filter(function(p){return p.type===g.key});
+    if(!list.length)return;
+    gIdx++;
+    html+='<div class="ws-rc-sub">（'+CN_NUM[gIdx-1]+'）'+esc(g.name)+' <span>'+esc(g.en)+'</span></div>';
+    var gAns=[];
+    list.forEach(function(p,i){
+      var noSpan='<span class="no">'+(i+1)+'.</span>';
+      if(p.type==='tf'){
+        html+='<div class="ws-rc-q">'+noSpan+'（　）'+esc(p.q)+'</div>';
+        gAns.push((i+1)+'.'+(p.ans?'√':'×'));
+      }else if(p.type==='choice'){
+        var opts=(p.opts||[]).map(function(o,j){return '<span>'+(LETTERS[j]||String(j+1))+'. '+esc(o)+'</span>'}).join('');
+        html+='<div class="ws-rc-q">'+noSpan+esc(p.q)+'<span class="ws-rc-opts">'+opts+'</span></div>';
+        gAns.push((i+1)+'.'+(p.correct===null?'（未标答案）':(LETTERS[p.correct]||String(p.correct+1))));
+      }else{
+        html+='<div class="ws-rc-q">'+noSpan+esc(p.q)+' '+line('long')+'</div>';
+        gAns.push((i+1)+(p.ans?'.'+p.ans:'（开放题）'));
+      }
+    });
+    ans.push(g.name+'：'+gAns.join('　'));
   });
-  return {html:html,answer:ans.join('　')};
+  return {html:html,answer:ans.join('<br>')};
 }
 /* 题目留空时自动生成 3 种分支：选词填空 / 判断对错 / 回答问题 */
 function wsBuildReadingAuto(n,items,parsed){
