@@ -3745,6 +3745,40 @@ function wsReadParseLine(line){
 function wsPassageHTML(paras){
   return (paras||[]).map(function(p){return '<p class="ws-para">'+esc(p)+'</p>'}).join('');
 }
+/* 判断一行是否是「题目行」（含判断/选择/问答标记） */
+function wsIsQLine(l){
+  var s=String(l||'').trim();
+  return wsReadTfMark(s)!==null||s.indexOf('=')>0||s.indexOf('|')>0;
+}
+/* 一行里可能有多个判断题：按判断标记 ✓/✗/√/× 拆成多个「句子+标记」；拆不出返回 null */
+function wsExpandTf(s){
+  var marks=String(s||'').match(/[✓✗√×]/g);
+  if(!marks||!marks.length)return null;
+  var texts=String(s||'').split(/[✓✗√×]\s*/).map(function(x){return x.trim()}).filter(Boolean);
+  if(texts.length!==marks.length)return null;
+  return texts.map(function(t,i){return t+marks[i]});
+}
+/* 一行里可能有多个选择题（题干以？结尾）：按「题干？|选项|选项」拆成多个；拆不出返回 null */
+function wsExpandChoices(s){
+  var out=String(s||'').match(/[^？|\s]+？(?:\s*\|\s*[^？|\s]+)+/g)||[];
+  var covered=out.join('').replace(/\s/g,'');
+  var src=String(s||'').replace(/\s/g,'');
+  return (out.length>1&&covered===src)?out:null;
+}
+/* 把题目原始行「展平」成每行一题：支持一行多个判断题 / 选择题 */
+function wsExpandQuestions(lines){
+  var out=[];
+  (lines||[]).forEach(function(line){
+    var s=String(line||'').trim();
+    if(!s)return;
+    var tf=wsExpandTf(s);
+    if(tf&&tf.length>1){tf.forEach(function(x){out.push(x)});return;}
+    var ch=wsExpandChoices(s);
+    if(ch&&ch.length>1){ch.forEach(function(x){out.push(x)});return;}
+    out.push(s);
+  });
+  return out;
+}
 /* 解析单篇阅读：标题 / 短文(多段，按空行分段) / 题目。返回 {title, paras:[..], q:[原始行]} */
 function wsParseReadDoc(text){
   var lines=(text||'').replace(/\r\n?/g,'\n').split('\n');
@@ -3752,20 +3786,21 @@ function wsParseReadDoc(text){
   lines.forEach(function(l){if(l.trim()===''){if(cur.length)blocks.push(cur);cur=[]}else cur.push(l)});
   if(cur.length)blocks.push(cur);
   if(!blocks.length)return {title:'',paras:[],q:[]};
-  var hasMarker=function(b){return b.some(function(l){var s=l.trim();return wsReadTfMark(s)!==null||s.indexOf('=')>0||s.indexOf('|')>0})};
-  var last=blocks[blocks.length-1];
-  if(hasMarker(last)){
-    var rest=blocks.slice(0,blocks.length-1);
+  /* 找到第一个「题目块」，它及其后的所有块都是题目；之前的块是标题+短文 */
+  var qStart=-1;
+  for(var i=0;i<blocks.length;i++){if(blocks[i].some(wsIsQLine)){qStart=i;break;}}
+  if(qStart<0){
     var title='',paras=[];
-    if(rest.length===0)paras=[];
-    else if(rest.length===1)paras=[rest[0].join(' ')];
-    else{title=rest[0].join(' ');paras=rest.slice(1).map(function(b){return b.join(' ')})}
-    return {title:title,paras:paras,q:last};
+    if(blocks.length===1)paras=[blocks[0].join(' ')];
+    else{title=blocks[0].join(' ');paras=blocks.slice(1).map(function(b){return b.join(' ')})}
+    return {title:title,paras:paras,q:[]};
   }
+  var q=[];for(var j=qStart;j<blocks.length;j++)q=q.concat(blocks[j]);
+  var rest=blocks.slice(0,qStart);
   var title='',paras=[];
-  if(blocks.length===1)paras=[blocks[0].join(' ')];
-  else{title=blocks[0].join(' ');paras=blocks.slice(1).map(function(b){return b.join(' ')})}
-  return {title:title,paras:paras,q:[]};
+  if(rest.length===1)paras=[rest[0].join(' ')];
+  else if(rest.length>=2){title=rest[0].join(' ');paras=rest.slice(1).map(function(b){return b.join(' ')})}
+  return {title:title,paras:paras,q:q};
 }
 /* 把整个文本框按「单独一行 ---」分隔成多篇阅读，每篇再按空行解析 */
 function wsParseReadDocs(){
@@ -3777,7 +3812,8 @@ function wsBuildReadingManual(parsed){
   var html='',ans=[];
   if(parsed.title)html+='<div class="ws-rc-title">'+esc(parsed.title)+'</div>';
   if(parsed.paras&&parsed.paras.length)html+='<div class="ws-passage">'+wsPassageHTML(parsed.paras)+'</div>';
-  parsed.q.forEach(function(qline,i){
+  var qs=wsExpandQuestions(parsed.q);
+  qs.forEach(function(qline,i){
     var p=wsReadParseLine(qline);if(!p)return;
     var noSpan='<span class="no">'+(i+1)+'.</span>';
     if(p.type==='tf'){
@@ -3905,6 +3941,7 @@ function wsBuildFreeform(){
   var txt=(WS_FREE_TEXT||'').trim();
   if(!txt)return null;
   var lines=txt.replace(/\r\n?/g,'\n').split('\n').filter(function(l){return l.trim()!==''});
+  lines=wsExpandQuestions(lines);
   var html='',ans=[];
   lines.forEach(function(l,i){
     var p=wsFreeParseLine(l);if(!p)return;
