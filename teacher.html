@@ -339,7 +339,9 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 .ws-match .k{display:inline-block;border:1px solid #bbb;border-radius:50%;width:20px;height:20px;text-align:center;line-height:19px;font-size:11px;color:#666;margin-right:7px}
 .ws-bank{border:1px solid #bbb;border-radius:6px;padding:9px 12px;font-size:13px;line-height:2.2;margin-bottom:12px;background:#fafafa}
 .ws-passage{border:1px solid #9cbfe0;border-radius:8px;background:#f4f9ff;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:2.2}
-.ws-passage b{display:block;font-size:11px;color:#185fa5;margin-bottom:3px}
+.ws-passage .ws-para{margin:0;text-indent:2em}
+.ws-rc-doc{margin:0 0 16px}
+.ws-rc-doc-hd{font-size:14px;font-weight:700;color:#185fa5;margin:0 0 6px}
 .ws-rc-title{font-size:16px;font-weight:700;margin:0 0 6px}
 .ws-rc-sub{font-size:13px;font-weight:700;color:#185fa5;margin:12px 0 4px}
 .ws-rc-sub span{font-size:10px;color:#888;font-weight:400;margin-left:6px}
@@ -3598,8 +3600,8 @@ function buildWsTypes(){
     var on=!!WS_ON[t.id];
     return '<div class="ws-type'+(on?' on':'')+'" id="wsBox_'+t.id+'">'+
       '<label><input type="checkbox" data-wsid="'+t.id+'"'+(on?' checked':'')+'>'+
-      '<span class="tt">'+esc(t.name)+'<span>'+esc(t.en)+' &nbsp;·&nbsp; 单位：'+t.unit+'</span></span></label>'+
-      (t.id==='freeform'?'':'<input class="tnum" type="number" data-wsnum="'+t.id+'" value="'+(WS_NUM[t.id]||t.def)+'" min="'+t.min+'" max="'+t.max+'"'+(on?'':' disabled')+'>')+
+      '<span class="tt">'+esc(t.name)+'<span>'+esc(t.en)+(t.id==='freeform'||t.id==='reading'?'':' &nbsp;·&nbsp; 单位：'+t.unit)+'</span></span></label>'+
+      (t.id==='freeform'||t.id==='reading'?'':'<input class="tnum" type="number" data-wsnum="'+t.id+'" value="'+(WS_NUM[t.id]||t.def)+'" min="'+t.min+'" max="'+t.max+'"'+(on?'':' disabled')+'>')+
       (t.id==='composition'
         ? '<div class="ws-type-extra" id="wsCompDescBox" style="display:'+(on?'':'none')+'">'+
           '<textarea class="in" id="wsCompDesc" spellcheck="false" placeholder="例：看图写一篇短文，至少写五句话。/ Write a short story from the picture." style="width:100%;min-height:54px;margin-top:4px">'+esc(WS_COMP_DESC||'')+'</textarea>'+
@@ -3607,8 +3609,8 @@ function buildWsTypes(){
         : '')+
       (t.id==='reading'
         ? '<div class="ws-type-extra" id="wsReadBox" style="display:'+(on?'':'none')+'">'+
-          '<textarea class="in" id="wsReadText" spellcheck="false" placeholder="第 1 行：标题（可选）&#10;空一行&#10;短文（可多行）&#10;空一行&#10;题目（每行一题）&#10;&#10;题目格式：&#10;句末加 ✓/✗/√/×/T/F ＝ 判断题&#10;题目 | 选项 | 选项* ＝ 选择题（* 为正确答案）&#10;题目 = 参考答案 ＝ 问答题&#10;&#10;题目留空时，自动生成下方勾选的分支题" style="width:100%;min-height:150px">'+esc(WS_READ_TEXT||'')+'</textarea>'+
-          '<div class="small-en" style="font-size:11px">三段式：标题 / 短文 / 题目，用空行隔开；题目每行一题（判断·选择·问答）。题目留空时自动出题。</div>'+
+          '<textarea class="in" id="wsReadText" spellcheck="false" placeholder="第 1 行：标题（可选）&#10;空一行&#10;短文（可多段，空行分段，每段首行自动空两格）&#10;空一行&#10;题目（每行一题）&#10;&#10;题目格式：&#10;句末加 ✓/✗/√/×/T/F ＝ 判断题&#10;题目 | 选项 | 选项* ＝ 选择题（* 为正确答案）&#10;题目 = 参考答案 ＝ 问答题&#10;&#10;题目留空时，自动生成下方勾选的分支题&#10;&#10;出多篇阅读理解：每篇之间用单独一行 --- 分隔" style="width:100%;min-height:150px">'+esc(WS_READ_TEXT||'')+'</textarea>'+
+          '<div class="small-en" style="font-size:11px">每篇「标题 / 短文 / 题目」用空行隔开，短文空行分段；题目每行一题（判断·选择·问答）。要出多篇，用单独一行 --- 分隔；题目留空则自动出题。</div>'+
           '<div class="ws-read-subs" id="wsReadSubs"><span style="font-size:11px;color:var(--muted)">自动出题的分支：</span>'+WS_READ_SUBS.map(function(s){
             return '<label><input type="checkbox" data-wsread="'+s.id+'"'+(WS_READ_ON[s.id]?' checked':'')+'> '+esc(s.name)+'</label>';
           }).join('')+'</div></div>'
@@ -3739,32 +3741,42 @@ function wsReadParseLine(line){
   return {type:'qa',q:s,ans:''};
 }
 /* 把阅读文本框解析成 {title, passage, q:[原始行]}：按空行分块，最后一块含题目标记则为题目块 */
-function wsParseReadText(){
-  var lines=(WS_READ_TEXT||'').replace(/\r\n?/g,'\n').split('\n');
+/* 把短文段落渲染成多个 <p>，每段首行空两格（由 .ws-para 的 text-indent:2em 控制） */
+function wsPassageHTML(paras){
+  return (paras||[]).map(function(p){return '<p class="ws-para">'+esc(p)+'</p>'}).join('');
+}
+/* 解析单篇阅读：标题 / 短文(多段，按空行分段) / 题目。返回 {title, paras:[..], q:[原始行]} */
+function wsParseReadDoc(text){
+  var lines=(text||'').replace(/\r\n?/g,'\n').split('\n');
   var blocks=[],cur=[];
   lines.forEach(function(l){if(l.trim()===''){if(cur.length)blocks.push(cur);cur=[]}else cur.push(l)});
   if(cur.length)blocks.push(cur);
-  if(!blocks.length)return {title:'',passage:'',q:[]};
+  if(!blocks.length)return {title:'',paras:[],q:[]};
   var hasMarker=function(b){return b.some(function(l){var s=l.trim();return wsReadTfMark(s)!==null||s.indexOf('=')>0||s.indexOf('|')>0})};
   var last=blocks[blocks.length-1];
   if(hasMarker(last)){
     var rest=blocks.slice(0,blocks.length-1);
-    var title='',passage='';
-    if(rest.length===0)passage='';
-    else if(rest.length===1)passage=rest[0].join(' ');
-    else{title=rest[0].join(' ');passage=rest.slice(1).map(function(b){return b.join(' ')}).join(' ')}
-    return {title:title,passage:passage,q:last};
+    var title='',paras=[];
+    if(rest.length===0)paras=[];
+    else if(rest.length===1)paras=[rest[0].join(' ')];
+    else{title=rest[0].join(' ');paras=rest.slice(1).map(function(b){return b.join(' ')})}
+    return {title:title,paras:paras,q:last};
   }
-  var title='',passage='';
-  if(blocks.length===1)passage=blocks[0].join(' ');
-  else{title=blocks[0].join(' ');passage=blocks.slice(1).map(function(b){return b.join(' ')}).join(' ')}
-  return {title:title,passage:passage,q:[]};
+  var title='',paras=[];
+  if(blocks.length===1)paras=[blocks[0].join(' ')];
+  else{title=blocks[0].join(' ');paras=blocks.slice(1).map(function(b){return b.join(' ')})}
+  return {title:title,paras:paras,q:[]};
+}
+/* 把整个文本框按「单独一行 ---」分隔成多篇阅读，每篇再按空行解析 */
+function wsParseReadDocs(){
+  var txt=(WS_READ_TEXT||'').replace(/\r\n?/g,'\n');
+  return txt.split(/\n\s*-{3,}\s*\n/).map(function(p){return wsParseReadDoc(p)}).filter(function(d){return d.title||d.paras.length||d.q.length});
 }
 /* 手写题目渲染：判断题 / 选择题 / 问答题 */
 function wsBuildReadingManual(parsed){
   var html='',ans=[];
   if(parsed.title)html+='<div class="ws-rc-title">'+esc(parsed.title)+'</div>';
-  html+='<div class="ws-passage"><b>短文 / Passage</b>'+esc(parsed.passage||'')+'</div>';
+  if(parsed.paras&&parsed.paras.length)html+='<div class="ws-passage">'+wsPassageHTML(parsed.paras)+'</div>';
   parsed.q.forEach(function(qline,i){
     var p=wsReadParseLine(qline);if(!p)return;
     var noSpan='<span class="no">'+(i+1)+'.</span>';
@@ -3788,8 +3800,9 @@ function wsBuildReadingAuto(n,items,parsed){
   if(!subs.length)return null;
   var uniq=wsUniqueWords(items);
   var pool=uniq.map(function(it){return String(it.front||'').trim()});
-  var passage=parsed.passage||wsAutoPassage(items);
-  if(!passage)return null;
+  var paras=(parsed.paras&&parsed.paras.length)?parsed.paras:[wsAutoPassage(items)].filter(Boolean);
+  if(!paras.length)return null;
+  var passage=paras.join(' ');
   var inPass=pool.filter(function(w){return passage.indexOf(w)>=0});
   var outside=pool.filter(function(w){return passage.indexOf(w)<0});
   ['天空','火车','月亮','小猫','书包','医生','足球','彩虹','雪花','飞机','大象','苹果'].forEach(function(w){
@@ -3800,7 +3813,7 @@ function wsBuildReadingAuto(n,items,parsed){
   n=Math.max(1,Math.min(10,n||3));
   var html='',ans=[],k=0;
   if(parsed.title)html+='<div class="ws-rc-title">'+esc(parsed.title)+'</div>';
-  html+='<div class="ws-passage"><b>短文 / Passage</b>'+esc(passage)+'</div>';
+  html+='<div class="ws-passage">'+wsPassageHTML(paras)+'</div>';
   function sub(name,en){k++;html+='<div class="ws-rc-sub">（'+CN_NUM[k-1]+'）'+esc(name)+' <span>'+esc(en)+'</span></div>'}
   function Q(txt){html+='<div class="ws-rc-q">'+txt+'</div>'}
   function QN(i){return '<span class="no">'+(i+1)+'.</span>'}
@@ -3809,7 +3822,7 @@ function wsBuildReadingAuto(n,items,parsed){
     var blanks=wsSeedShuffle(inPass,21).sort(function(a,b){return b.length-a.length}).slice(0,Math.min(n,inPass.length));
     var cp=passage;
     blanks.forEach(function(w,i){cp=cp.replace(w,'（'+(i+1)+'）______')});
-    Q('<b>短文 / Passage：</b>'+esc(cp));
+    Q(esc(cp));
     Q('<b>词库 / Word bank：</b>'+wsSeedShuffle(blanks.concat(wsSeedShuffle(outside,22).slice(0,2)),23).map(function(x){return esc(x)}).join('　·　'));
     ans.push('选词填空：'+blanks.map(function(w,i){return (i+1)+'.'+w}).join('　'));
   }
@@ -3839,13 +3852,25 @@ function wsBuildReadingAuto(n,items,parsed){
   }
   return {html:html,answer:ans.join('<br>')};
 }
-/* 阅读理解：有手写题目用题目，否则按勾选分支自动出题 */
+/* 阅读理解：文本框可含多篇（用单独一行 --- 分隔），每篇有手写题目用手写、留空则自动出题 */
 function wsBuildReading(n,items){
   /* 生成时直接从文本框实时读取，避免 input 事件未同步导致读到旧值/空值 */
   try{var t=$('#wsReadText');if(t)WS_READ_TEXT=t.value||''}catch(e){}
-  var parsed=wsParseReadText();
-  if(parsed.q.length)return wsBuildReadingManual(parsed);
-  return wsBuildReadingAuto(n,items,parsed);
+  var docs=wsParseReadDocs();
+  if(!docs.length)return wsBuildReadingAuto(n,items,{title:'',paras:[],q:[]});   /* 完全留空 → 自动出题 */
+  var html='',ans=[];
+  docs.forEach(function(parsed,di){
+    var block=parsed.q.length?wsBuildReadingManual(parsed):wsBuildReadingAuto(n,items,parsed);
+    if(!block)return;
+    if(docs.length>1){
+      html+='<div class="ws-rc-doc">';
+      html+='<div class="ws-rc-doc-hd">（'+CN_NUM[di]+'）</div>';
+      html+=block.html+'</div>';
+    }else html+=block.html;
+    if(block.answer)ans.push((docs.length>1?'（'+CN_NUM[di]+'）':'')+block.answer);
+  });
+  if(!html)return null;
+  return {html:html,answer:ans.join('<br>')};
 }
 
 /* v52：自由出题——逐行解析老师手写的题目。
@@ -4042,7 +4067,9 @@ function wsPaperCSS(){
   '.ws-match .k{display:inline-block;border:1px solid #bbb;border-radius:50%;width:20px;height:20px;text-align:center;line-height:19px;font-size:11px;color:#666;margin-right:7px}'+
   '.ws-bank{border:1px solid #bbb;border-radius:6px;padding:9px 12px;font-size:13px;line-height:2.2;margin-bottom:12px;background:#fafafa}'+
   '.ws-passage{border:1px solid #9cbfe0;border-radius:8px;background:#f4f9ff;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:2.2}'+
-  '.ws-passage b{display:block;font-size:11px;color:#185fa5;margin-bottom:3px}'+
+  '.ws-passage .ws-para{margin:0;text-indent:2em}'+
+  '.ws-rc-doc{margin:0 0 16px}'+
+  '.ws-rc-doc-hd{font-size:14px;font-weight:700;color:#185fa5;margin:0 0 6px}'+
   '.ws-rc-title{font-size:16px;font-weight:700;margin:0 0 6px}'+
   '.ws-rc-sub{font-size:13px;font-weight:700;color:#185fa5;margin:12px 0 4px}'+
   '.ws-rc-sub span{font-size:10px;color:#888;font-weight:400;margin-left:6px}'+
