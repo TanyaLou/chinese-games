@@ -613,14 +613,14 @@ textarea.in{resize:vertical;min-height:132px;line-height:1.9;font-size:13px}
 @media print{
   #view-home,.view-wordbank,.home-wrap,.upload-zone,.gh-zone,.fold-tools,.no-print{display:none!important}
   header,.wrap>.lib-top,.lib-hero,.lib-nav,.card:not(.stage-card),.stage-bar,#controlBar,.no-print,.ctrl-row,.file-tip,.ws-config{display:none!important}
-  body{background:#fff}
+  body{background:#fff;margin:0}
   .wrap{padding:0;max-width:none}
   .grid{display:block}
   #stage,#wsStage{padding:0;min-height:0;display:block;background:#fff;overflow:visible}
-  .stage-card{border:0;box-shadow:none}
+  .stage-card{border:0;box-shadow:none;border-radius:0;overflow:visible!important}
   .a4-page{border:0;border-radius:0;padding:0;margin:0;max-width:none}
-  .ws-a4{width:auto;min-height:0;box-shadow:none;margin:0;padding:0;page-break-after:always}
-  .ws-a4:last-child{page-break-after:auto}
+  .ws-a4{width:auto;min-height:0;box-shadow:none;margin:0;padding:0;page-break-after:always;break-after:page}
+  .ws-a4:last-child{page-break-after:auto;break-after:auto}
   .wc,.bingo-cell,.bingo-sheet,.board-cell,.block,.task-card,.domino-card,.ctrl-teams,.ws-answer,.ws-bank,.tian{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{size:A4;margin:12mm}
 }
@@ -4216,7 +4216,7 @@ function buildWorksheetStandalone(){
     '.file-tip{background:#e6f1fb;border:1px solid #185fa5;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;line-height:1.8}'+
     '.file-tip button{margin-left:10px;padding:6px 14px;border:0;background:#185fa5;color:#fff;border-radius:7px;font-size:12px}'+
     'body{padding:16px;max-width:900px;margin:0 auto}.ws-a4{box-shadow:0 2px 12px rgba(30,60,90,.12);padding:16mm 15mm;margin-bottom:20px}'+
-    '@media print{.file-tip{display:none!important}body{padding:0;max-width:none}.ws-a4{box-shadow:none;margin:0;padding:0;page-break-after:always}.ws-a4:last-child{page-break-after:auto}@page{size:A4;margin:15mm}}'+
+    '@media print{.file-tip{display:none!important}body{padding:0;max-width:none}.ws-a4{box-shadow:none;margin:0;padding:0;page-break-after:always;break-after:page}.ws-a4:last-child{page-break-after:auto;break-after:auto}@page{size:A4;margin:15mm}}'+
     '</style></head><body>'+tip+b.html+'</body></html>';
 }
 function renderWorksheet(){
