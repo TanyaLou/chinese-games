@@ -13,7 +13,7 @@
 
    本网站目前的教材：
        · 中文（小学·暨南大学版）（149 条链接）
-       · YCT标准教程（213 条链接）
+       · YCT标准教程（218 条链接）
        · 幼儿汉语（26 条链接）
        · 汉语拼音（0 条链接）
 
@@ -200,7 +200,7 @@ const LINK_DATA = `
 中文（小学·暨南大学版）|第五册|第一单元|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b0da69b6e38313a8cbf4dec
 
 // ---------------------------------------------------------
-// YCT标准教程（213 条）
+// YCT标准教程（218 条）
 // ---------------------------------------------------------
 YCT标准教程|第一册|全册12课|第一课|字词学习|Quizlet|https://quizlet.com/ie/1112022676/%E4%B8%801%E4%BD%A0%E5%A5%BD%E6%8B%BC%E9%9F%B3-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第一册|全册12课|第一课|听力练习|Wordwall|https://wordwall.net/resource/86361339
@@ -291,6 +291,9 @@ YCT标准教程|第一册|全册12课|第十二课|句子练习|Wordwall|https:/
 YCT标准教程|第二册|全册12课|第一课|@主题|我可以坐这儿吗？
 YCT标准教程|第二册|全册12课|第一课|字词学习|Quizlet|https://quizlet.com/ie/1167668864/%E4%BA%8C1%E6%88%91%E5%8F%AF%E4%BB%A5%E5%9D%90%E8%BF%99%E5%84%BF%E5%90%97-flash-cards/?i=3vrcho&x=1qqt
 YCT标准教程|第二册|全册12课|第一课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_my7ttkgg
+YCT标准教程|第二册|全册12课|第一课|字词认读|其他|https://mandarintreehub.com/play/mTcQFjf
+YCT标准教程|第二册|全册12课|第一课|字词理解|Wordwall|https://wordwall.net/resource/112256210?wwmethod=link&wwref=mqn2twsmtlmtrr9simh5
+YCT标准教程|第二册|全册12课|第一课|听力练习|Wordwall|https://wordwall.net/resource/111352790?wwmethod=link&wwref=79oyitomkgj66xmrp6hw
 YCT标准教程|第二册|全册12课|第一课|打字练习|Blooket|https://play.blooket.com/play?hwId=69de1abd696072a043bed6d4
 YCT标准教程|第二册|全册12课|第二课|@主题|你早上几点起床？
 YCT标准教程|第二册|全册12课|第二课|字词学习|Quizlet|https://quizlet.com/ie/1250813139/%E4%BA%8C2%E4%BD%A0%E6%97%A9%E4%B8%8A%E5%87%A0%E7%82%B9%E8%B5%B7%E5%BA%8A-flash-cards/?i=3vrcho&x=1qqt
@@ -298,9 +301,11 @@ YCT标准教程|第二册|全册12课|第二课|汉字拼拼|其他|https://hanz
 YCT标准教程|第二册|全册12课|第二课|字词认读|Wordwall|https://wordwall.net/resource/97813948
 YCT标准教程|第二册|全册12课|第二课|听力练习|Wordwall|https://wordwall.net/resource/99266502
 YCT标准教程|第二册|全册12课|第二课|词语练习|Quizlet|https://quizlet.com/ie/1089871572/%E4%BA%8C2%E4%BD%A0%E6%97%A9%E4%B8%8A%E5%87%A0%E7%82%B9%E8%B5%B7%E5%BA%8A-flash-cards/?i=3vrcho&x=1jqt
+YCT标准教程|第二册|全册12课|第二课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b36a8298b23ed771bd33f36
 YCT标准教程|第二册|全册12课|第三课|@主题|你的铅笔呢？
 YCT标准教程|第二册|全册12课|第三课|字词学习|Quizlet|https://quizlet.com/ie/1089833895/3%E4%BD%A0%E7%9A%84%E9%93%85%E7%AC%94%E5%91%A2-flash-cards/?i=3vrcho&x=1jqt
 YCT标准教程|第二册|全册12课|第三课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_my7txmdq
+YCT标准教程|第二册|全册12课|第三课|打字练习|Blooket|https://play.blooket.com/play?hwId=6b36ab54b85b4b3bbca66f74
 YCT标准教程|第二册|全册12课|第四课|字词学习|Quizlet|https://quizlet.com/ie/1093129149/%E4%BA%8C4%E4%B9%A6%E5%8C%85%E9%87%8C%E6%9C%89%E4%B8%A4%E6%9C%AC%E4%B9%A6-flash-cards/?i=3vrcho&x=1qqt
 YCT标准教程|第二册|全册12课|第四课|汉字拼拼|其他|https://hanzi-radical-game.app.workbuddy.host/practice.html?set=cs_my7u0o74
 YCT标准教程|第二册|全册12课|第四课|字词认读1|Wordwall|https://wordwall.net/resource/99747692
